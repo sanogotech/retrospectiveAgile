@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rétrospective Scrum : les 12 axes</title>
+<meta name="claude:search" content="Portail interactif en français pour animer une Sprint Retrospective Scrum autour de 12 axes de réflexion et 7 leviers de transformation. On y trouve 10 exemples complets de rétrospectives à sélectionner (10 questions chacun, déroulé, actions SMART, mode projection), 10 prompts IA et un générateur de prompt, un vote de confiance de 1 à 5 doigts, une échelle de couleurs du rouge au bleu, un Safety Check, les 5 pourquoi, une matrice impact effort, des cercles de contrôle, un mur de Kudos, une roue cliquable des axes avec aide contextuelle, un guide pas à pas, des outils d'animation (roue du hasard, météo d'équipe, tableau des leviers avec vote, minuteur, plan d'action, ROTI), une check-list, des comparaisons bonne et mauvaise pratique, des retours d'expérience et un quiz de préparation PSM I. Style carte topographique, bleu océan et brun.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#173847);--ink:light-dark(#13242e,#e6eef0);--mute:light-dark(#4b5d66,#9fb3bb);--br:light-dark(#a8551b,#e08a4c);--mg:light-dark(#d6127e,#ff5cad);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d8dccd,#2a4654);--soft:light-dark(#f1efe2,#10232c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:19px}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600}
+button.p{background:var(--ink);color:var(--bg)}button.m{background:var(--mg);border-color:var(--mg);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+input,select,textarea{border:2px solid var(--line);background:var(--card);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+.muted{color:var(--mute)}.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--sea);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);border-bottom:2px solid var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;padding:28px 0 26px}
+.hero h1{font-size:clamp(32px,5vw,52px)}
+.hero p.lead{font-size:18px;max-width:34em}
+.eq{font-weight:800;color:var(--br);font-size:17px}
+.wheelbox{position:relative;max-width:520px;width:100%;margin:0 auto}
+#wheel{width:100%;height:auto;display:block}
+#wheel .seg{cursor:pointer;transition:opacity .2s}#wheel .seg:hover path{opacity:.82}
+#wg{transition:transform 3.2s cubic-bezier(.17,.67,.2,1);transform-origin:250px 250px}
+.legend-panel{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:16px 18px}
+.hb{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="w hero">
+  <div>
+   <span class="tag">Formation Scrum PSM I · Sprint Retrospective</span>
+   <h1>Les 12 axes d'une rétrospective qui fait progresser l'équipe</h1>
+   <p class="lead">Analyser, apprendre, corriger, innover et progresser à chaque Sprint. Cliquez un axe de la roue pour ses questions, l'aide du facilitateur, la bonne et la mauvaise pratique et un retour d'expérience.</p>
+   <p class="eq">Inspecter + Apprendre + Adapter + Progresser</p>
+   <div class="legend-panel" id="axisPanel" aria-live="polite"></div>
+   <div class="hb"><button class="m" id="spin">Faire tourner la roue</button><button id="prevA" aria-label="Axe précédent">← Axe</button><button id="nextA" aria-label="Axe suivant">Axe →</button></div>
+  </div>
+  <div class="wheelbox"><svg id="wheel" viewBox="0 0 500 500" role="img" aria-label="Roue des 12 axes de la rétrospective"></svg></div>
+ </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs a{flex:none;padding:14px 12px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--mg)}
+@media(max-width:900px){nav.tabs{position:static}}
+section.v{display:none;padding:34px 0 60px}section.v.on{display:block}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:16px 18px}
+.intro{max-width:46em;font-size:17px}
+</style>
+<nav class="tabs" aria-label="Sections du portail"><div class="w" id="tabs"></div></nav>
+
+<main>
+<!-- GUIDE -->
+<style>
+.calc{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:var(--sea);border-radius:12px;padding:16px 18px;margin:18px 0 24px}
+.calc label{display:grid;gap:4px;font-weight:600;flex:1 1 200px}.big{font-size:40px;font-weight:800;line-height:1}
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,190px);gap:14px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.step .n{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:20px}
+.step ul{margin:.3em 0 0;padding-left:1.1em}.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--br)}
+.dur{font-weight:800;font-size:22px}
+@media(max-width:640px){.step{grid-template-columns:52px minmax(0,1fr)}.step .side{grid-column:2}}
+</style>
+<section class="v" id="guide"><div class="w">
+ <h2>Guide pas à pas : de la préparation au suivi des actions</h2>
+ <p class="intro">La Sprint Retrospective conclut le Sprint. La Scrum Team y inspecte les individus, les interactions, les processus, les outils et sa Definition of Done, puis planifie des moyens d'augmenter la qualité et l'efficacité. Timebox : 3 heures maximum pour un Sprint d'un mois, généralement moins pour un Sprint plus court.</p>
+ <div class="calc">
+  <label>Durée du Sprint<select id="sprintLen"><option value="1">1 semaine</option><option value="2" selected>2 semaines</option><option value="3">3 semaines</option><option value="4">4 semaines (1 mois)</option></select></label>
+  <div><div class="muted">Timebox maximale indicative</div><div class="big" id="tbox">1 h 30</div></div>
+  <p class="muted" style="flex:1 1 260px;margin:0">Calcul proportionnel à la règle des 3 h par mois. C'est un plafond, pas un objectif : la durée de chaque étape s'ajuste ci-dessous.</p>
+ </div>
+ <div class="steps" id="steps"></div>
+</div></section>
+
+<!-- EXEMPLES -->
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 8px}
+.chips button{flex:none;font-size:15px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.exh{background:var(--sea);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+.exh h3{font-size:clamp(22px,3vw,30px)}.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.tags .tag{background:var(--card)}
+.ex2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.ql{list-style:none;margin:0;padding:0;counter-reset:q}
+.ql li{counter-increment:q;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ql li::before{content:counter(q);width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+.ql small{display:inline-block;font-size:13px;font-weight:700;color:var(--br)}
+.ph{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ph b:last-child{text-align:right}
+.ob{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.ob div{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px}.ob b{display:block;font-size:13px;color:var(--br)}
+.at{width:100%;border-collapse:collapse;font-size:15px}.at th,.at td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.warn{border-left:5px solid var(--mg);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0}
+@media(max-width:860px){.ex2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="v" id="exemples"><div class="w">
+ <h2>10 rétrospectives complètes, prêtes à animer</h2>
+ <p class="intro">Choisissez la situation la plus proche de votre Sprint. Chaque exemple donne le déroulé minuté, 10 questions, des observations types, les actions SMART, l'indicateur de suivi et le piège à éviter.</p>
+ <p class="muted" style="margin:0">Exemples illustratifs composés pour la formation : équipes, prénoms et chiffres sont fictifs.</p>
+ <div class="chips" id="exSel" role="group" aria-label="Choisir un exemple"></div>
+ <div id="exView"></div>
+</div></section>
+
+<!-- PROMPTS -->
+<style>
+.pbox{width:100%;min-height:560px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);white-space:pre-wrap}
+.pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.pf label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.axc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:4px 12px;margin:8px 0}
+.axc label{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px;min-height:36px}
+.axc input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--mg)}
+</style>
+<section class="v" id="prompts"><div class="w">
+ <h2>Prompts IA : générer 10 questions de rétrospective</h2>
+ <p class="intro">Copiez un prompt dans Claude ou tout autre assistant IA. Chacun demande exactement 10 questions, réparties par phase, avec l'axe, le levier, une variante ludique et le piège à éviter.</p>
+ <h3 style="margin-top:20px">10 prompts prêts à l'emploi</h3>
+ <div class="chips" id="pSel" role="group" aria-label="Choisir un prompt"></div>
+ <div class="ex2">
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 id="pTitle" style="margin:0"></h3><button class="p" id="pCopy">Copier le prompt</button></div><p id="pMsg" class="muted" style="margin:4px 0"></p><textarea class="pbox" id="pText" readonly aria-label="Prompt"></textarea></div>
+  <div class="card"><h3>Exemple de sortie attendue</h3><ol class="ql" id="pOutQ"></ol></div>
+ </div>
+ <h3 style="margin-top:32px">Générateur de prompt sur mesure</h3>
+ <div class="card">
+  <div class="pf">
+   <label style="grid-column:1/-1">Contexte de l'équipe<textarea id="gCtx" rows="2" placeholder="Ex. : équipe de 6 Developers sur une application de paiement mobile">Équipe de 6 Developers sur une application de paiement mobile, Product Owner côté métier.</textarea></label>
+   <label>Situation à traiter<input id="gSit" value="Sprint Goal atteint de justesse, beaucoup d'interruptions"></label>
+   <label>Durée du Sprint<select id="gLen"><option>1 semaine</option><option selected>2 semaines</option><option>3 semaines</option><option>4 semaines</option></select></label>
+   <label>Taille de l'équipe<input id="gTeam" type="number" min="3" max="12" value="8"></label>
+   <label>Ton<select id="gTon"><option>professionnel</option><option>ludique et énergique</option><option selected>mixte, professionnel et ludique</option></select></label>
+   <label>Format de sortie<select id="gOut"><option selected>un tableau</option><option>une liste numérotée</option><option>des cartes à imprimer (une question par carte)</option></select></label>
+  </div>
+  <p style="margin:12px 0 0;font-weight:600">Axes à couvrir</p>
+  <div class="axc" id="gAx"></div>
+  <div class="row"><button class="p" id="gCopy">Copier le prompt généré</button><span id="gMsg" class="muted"></span></div>
+  <textarea class="pbox" id="gText" readonly aria-label="Prompt généré" style="margin-top:10px"></textarea>
+ </div>
+</div></section>
+
+<!-- AXES -->
+<style>
+.ax{border-left:6px solid var(--c);}
+.ax h3{display:flex;gap:10px;align-items:center}.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#13242e;display:grid;place-items:center;font-weight:800;font-size:15px}
+.ax ul{margin:.2em 0 .6em;padding-left:1.1em}.ax button{margin-top:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section class="v" id="axes"><div class="w">
+ <h2>Les 12 axes de réflexion</h2>
+ <p class="intro">Inutile de traiter les 12 axes à chaque rétrospective. Choisissez-en 2 à 4 selon le contexte du Sprint, et faites tourner les autres d'un Sprint à l'autre.</p>
+ <div class="filters" id="axFilters"></div>
+ <div class="grid" id="axGrid"></div>
+</div></section>
+
+<!-- LEVIERS -->
+<style>
+.lev{display:grid;gap:10px}
+.lr{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.lr b{font-size:20px}.lr .q{color:var(--mute)}
+.phi{background:var(--ink);color:var(--bg);border-radius:14px;padding:26px;margin-top:30px}
+.phi blockquote{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15;margin:0 0 16px}
+.duo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.duo div{background:color-mix(in srgb,var(--bg) 10%,transparent);border-radius:8px;padding:10px 12px}
+.duo s{opacity:.7}.duo strong{color:#ffd0e6}
+.ult{border:3px solid var(--mg);border-radius:14px;padding:22px;margin-top:24px;font-size:19px;font-weight:600}
+@media(max-width:700px){.lr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="v" id="leviers"><div class="w">
+ <h2>Les 7 leviers de la transformation</h2>
+ <p class="intro">Chaque idée qui sort de la rétrospective doit tomber dans un levier. Un levier sans action concrète reste un vœu.</p>
+ <div class="lev" id="levList"></div>
+ <div class="phi">
+  <blockquote>« Pour obtenir le maximum, il faut savoir renoncer au minimum. »</blockquote>
+  <div class="duo" id="duo"></div>
+ </div>
+ <div class="ult">La question ultime : « Que devons-nous changer individuellement et collectivement pour devenir une équipe plus performante, plus audacieuse, plus disciplinée et capable de créer davantage de valeur au prochain Sprint ? »</div>
+ <p class="muted" style="margin-top:14px">Une rétrospective réussie ne cherche pas de coupables : elle construit une meilleure équipe et de meilleures façons de travailler.</p>
+</div></section>
+
+<!-- OUTILS -->
+<style>
+.tools{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.tools .card h3{margin-bottom:.2em}.tools .card>p{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.weather{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.weather button{padding:8px 2px;display:grid;justify-items:center;gap:2px;font-size:13px}
+.weather svg{width:34px;height:34px}.weather .ct{font-size:18px;font-weight:800}
+.timer{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.timer.end{color:var(--mg)}
+.roti{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.roti button{display:grid;justify-items:center;padding:6px 2px}.roti small{font-size:13px;color:var(--mute)}
+.board{grid-column:1/-1}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(170px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--soft);border-radius:10px;padding:10px;min-height:150px}
+.col h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+.note{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:15px}
+.note .row{margin-top:6px;gap:4px}.note button{min-height:36px;padding:2px 9px;font-size:14px;border-width:1px}
+.acts{margin:10px 0 0;padding:0;list-style:none}.acts li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+#pick{font-size:22px;font-weight:800;color:var(--br);min-height:1.4em}
+</style>
+<section class="v" id="outils"><div class="w">
+ <h2>Boîte à outils d'animation</h2>
+ <p class="intro">Des outils prêts à projeter pendant la rétrospective. Les données restent dans ce navigateur uniquement ; pensez à copier le tableau et le plan d'action à la fin de la séance.</p>
+ <div class="tools">
+  <div class="card"><h3>Tirage des axes du jour</h3><p class="muted">Tire 3 axes au hasard pour varier le format d'un Sprint à l'autre.</p>
+   <div id="pick" aria-live="polite"></div><div class="row"><button class="m" id="draw3">Tirer 3 axes</button><button id="spin2">Roue en haut de page</button></div></div>
+  <div class="card"><h3>Météo de l'équipe (check-in)</h3><p class="muted">Chacun indique son état d'esprit en entrant. Cliquez pour voter.</p>
+   <div class="weather" id="weather"></div><div class="row" style="margin-top:8px"><span id="wsum" class="muted"></span><button id="wreset">Remettre à zéro</button></div></div>
+  <div class="card"><h3>Minuteur de facilitation</h3>
+   <div class="row"><select id="tphase" aria-label="Étape à minuter" style="flex:1"></select></div>
+   <div class="timer" id="tdisp" aria-live="polite">00:00</div>
+   <div class="row"><button class="p" id="tgo">Démarrer</button><button id="treset">Réinitialiser</button><button id="tplus">+1 min</button></div></div>
+  <div class="card"><h3>ROTI : retour sur le temps investi</h3><p class="muted">En clôture : 1 = temps perdu, 5 = excellent investissement.</p>
+   <div class="roti" id="roti"></div><p id="rsum" class="muted" style="margin:8px 0 0"></p><button id="rreset" style="margin-top:6px">Remettre à zéro</button></div>
+  <div class="card board"><h3>Tableau des 7 leviers avec vote par points</h3>
+   <div class="fgrid" style="grid-template-columns:minmax(0,3fr) minmax(0,1.2fr) auto;margin:8px 0 12px">
+    <input id="nText" placeholder="Une idée, un fait, une proposition…" aria-label="Texte de la note">
+    <select id="nLev" aria-label="Levier"></select><button class="p" id="nAdd">Ajouter</button></div>
+   <div class="cols" id="cols"></div>
+   <div class="row" style="margin-top:10px"><button id="bCopy">Copier le tableau</button><button id="bSort">Trier par votes</button><button id="bClear">Vider le tableau</button><span id="bMsg" class="muted"></span></div></div>
+  <div class="card board"><h3>Plan d'action SMART : qui fait quoi, pour quand</h3>
+   <p class="muted">Visez 1 à 3 actions. Les plus importantes peuvent être ajoutées au Sprint Backlog du Sprint suivant.</p>
+   <div class="fgrid">
+    <input id="aWhat" placeholder="Action concrète" aria-label="Action" style="grid-column:span 2">
+    <input id="aWho" placeholder="Responsable" aria-label="Responsable">
+    <input id="aWhen" type="date" aria-label="Échéance">
+    <input id="aHow" placeholder="Critère de réussite" aria-label="Critère de réussite" style="grid-column:span 2">
+    <select id="aAx" aria-label="Axe lié"></select>
+    <button class="p" id="aAdd">Ajouter l'action</button></div>
+   <ul class="acts" id="acts"></ul>
+   <div class="row"><button id="aCopy">Copier le plan</button><span id="aMsg" class="muted"></span></div></div>
+ </div>
+</div></section>
+
+<!-- VOTES & CONCEPTS -->
+<style>
+.fof{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.fof button{display:grid;justify-items:center;gap:2px;padding:8px 4px;font-size:13px}
+.fof svg{width:46px;height:54px}.fof .ct{font-size:20px;font-weight:800}
+.fofl{display:grid;gap:4px;margin:10px 0 0;font-size:15px}.fofl div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:4px}
+.verdict{font-weight:700;padding:10px 12px;border-radius:8px;background:var(--soft);margin-top:8px}
+.scale{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:12px 0}
+.scale button{border:2px solid #13242e;color:#13242e;padding:6px 2px;font-size:12px;line-height:1.2;display:grid;gap:2px;justify-items:center;min-height:64px}
+.scale button.dk{color:#fff}.scale .ct{font-size:18px;font-weight:800}
+.lvl{display:grid;gap:6px}.lvl div{display:grid;grid-template-columns:22px 120px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;font-size:15px;border-top:1px solid var(--line);padding-top:6px}
+.lvl i{width:22px;height:22px;border-radius:5px;border:1px solid #13242e}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:10px}
+.heat label{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;font-size:14px;border-radius:8px;padding:6px 8px;border:2px solid var(--line)}
+.heat select{min-height:40px;padding:4px 6px;font-size:14px;color:var(--ink);background:var(--card)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cc>div{border-radius:10px;padding:10px;min-height:110px}.cc h4,.mx h4{margin:0 0 6px;font-size:15px}
+.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.mx>div{border-radius:10px;padding:10px;min-height:110px;background:var(--soft)}
+.it{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-bottom:5px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.it button{min-height:28px;padding:0 7px;font-size:13px;border-width:1px}
+.why{display:grid;gap:6px;margin-top:8px}.why label{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-weight:600;font-size:15px}
+.kd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px;margin-top:10px}
+.kd div{background:#fff3b0;color:#13242e;border-radius:8px;padding:10px;font-size:14px;transform:rotate(-1deg)}.kd div:nth-child(even){background:#ffd6e8;transform:rotate(1deg)}
+.kd b{display:block}
+@media(max-width:640px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}.lvl div{grid-template-columns:22px minmax(0,1fr)}.lvl div span:nth-child(n+3){grid-column:2}.cc,.mx{grid-template-columns:minmax(0,1fr)}.why label{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="v" id="votes"><div class="w">
+ <h2>Votes et concepts pour décider ensemble</h2>
+ <p class="intro">Deux outils de vote pour mesurer la confiance et l'état de l'équipe, puis cinq concepts que les facilitateurs utilisent pour sécuriser, analyser et prioriser.</p>
+ <div class="tools">
+  <div class="card board"><h3>Vote de confiance : de 1 à 5 doigts (Fist of Five)</h3>
+   <p class="muted">On lit une proposition (une action, un accord, un Sprint Goal). À trois, chacun lève en même temps de 1 à 5 doigts. Cliquez pour enregistrer les votes.</p>
+   <input id="fQ" placeholder="Proposition soumise au vote, par exemple : limiter le travail en cours à 3 éléments" aria-label="Proposition soumise au vote">
+   <div class="fof" id="fof"></div>
+   <div class="verdict" id="fV" aria-live="polite"></div>
+   <div class="row" style="margin-top:8px"><button id="fR">Nouveau vote</button><button id="fC">Copier le résultat</button><span id="fM" class="muted"></span></div>
+   <div class="fofl" id="fofl"></div>
+  </div>
+  <div class="card board"><h3>Échelle de couleurs : du rouge vif au bleu</h3>
+   <p class="muted">Chacun évalue l'état du Sprint, ou d'un sujet, en choisissant une couleur. Neuf niveaux : rouge, orange, jaune et vert en deux nuances, puis le bleu pour l'excellence.</p>
+   <div class="scale" id="scale"></div>
+   <div class="row"><span id="sSum" class="muted"></span><button id="sR">Remettre à zéro</button></div>
+   <div class="lvl" id="lvl" style="margin-top:12px"></div>
+   <h3 style="margin-top:20px">Carte de chaleur des 12 axes</h3>
+   <p class="muted" style="margin:0">Attribuez une couleur à chaque axe : la carte montre où concentrer la rétrospective.</p>
+   <div class="heat" id="heat"></div>
+   <p id="hSum" style="font-weight:600"></p>
+  </div>
+ </div>
+
+ <h2 style="margin-top:40px">5 concepts utiles au facilitateur</h2>
+ <div class="tools">
+  <div class="card"><h3>1. Safety Check : sécurité psychologique</h3>
+   <p class="muted">Vote anonyme en ouverture. 5 = je peux tout dire ; 1 = je ne dirai rien d'important aujourd'hui.</p>
+   <div class="roti" id="safe"></div><p id="sfV" class="verdict"></p><button id="sfR">Remettre à zéro</button></div>
+  <div class="card"><h3>2. Les 5 pourquoi : trouver la cause racine</h3>
+   <p class="muted">Partez d'un fait observé, demandez « pourquoi ? » cinq fois. Restez sur le processus, jamais sur une personne.</p>
+   <div class="why" id="why"></div><div class="row" style="margin-top:8px"><button id="wC">Copier l'analyse</button><button id="wR">Effacer</button><span id="wM" class="muted"></span></div></div>
+  <div class="card board"><h3>3. Matrice impact / effort : choisir les actions</h3>
+   <p class="muted">Placez chaque action proposée. Commencez par les gains rapides, planifiez les projets majeurs, évitez le reste.</p>
+   <div class="fgrid" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr) auto"><input id="mT" placeholder="Action proposée" aria-label="Action proposée"><select id="mI" aria-label="Impact"><option value="1">Impact fort</option><option value="0">Impact faible</option></select><select id="mE" aria-label="Effort"><option value="0">Effort faible</option><option value="1">Effort fort</option></select><button class="p" id="mA">Placer</button></div>
+   <div class="mx" id="mx"></div></div>
+  <div class="card board"><h3>4. Cercles de contrôle : agir là où l'on peut</h3>
+   <p class="muted">Classez chaque obstacle : ce que l'équipe contrôle, ce qu'elle peut influencer, ce qu'elle subit. Agissez d'abord dans le premier cercle ; le Scrum Master porte le deuxième.</p>
+   <div class="fgrid" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) auto"><input id="cT" placeholder="Obstacle ou irritant" aria-label="Obstacle"><select id="cZ" aria-label="Cercle"><option value="0">Nous contrôlons</option><option value="1">Nous influençons</option><option value="2">Nous subissons</option></select><button class="p" id="cA">Classer</button></div>
+   <div class="cc" id="cc"></div></div>
+  <div class="card board"><h3>5. Mur des Kudos : reconnaître la contribution</h3>
+   <p class="muted">Avant de clôturer, chacun remercie un collègue pour un fait précis du Sprint. La reconnaissance renforce l'engagement et le respect.</p>
+   <div class="fgrid" style="grid-template-columns:minmax(0,1fr) minmax(0,2.5fr) minmax(0,1fr) auto"><input id="kW" placeholder="Pour qui" aria-label="Pour qui"><input id="kF" placeholder="Pour quoi, un fait précis" aria-label="Pour quoi"><select id="kT" aria-label="Type"><option>Merci</option><option>Bravo</option><option>Super aide</option><option>Courage</option><option>Belle idée</option></select><button class="p" id="kA">Ajouter</button></div>
+   <div class="kd" id="kd"></div><div class="row" style="margin-top:8px"><button id="kR">Vider le mur</button></div></div>
+ </div>
+</div></section>
+
+<!-- CHECKLIST -->
+<style>
+.prog{height:14px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0 20px}.prog i{display:block;height:100%;background:var(--mg);transition:width .3s}
+.cl{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.cl label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.cl input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--mg)}
+.cl input:checked+span{color:var(--mute);text-decoration:line-through}
+</style>
+<section class="v" id="checklist"><div class="w">
+ <h2>Check-list du Scrum Master facilitateur</h2>
+ <div class="row" style="justify-content:space-between"><strong id="clPct">0 %</strong><button id="clReset">Tout décocher</button></div>
+ <div class="prog"><i id="clBar" style="width:0"></i></div>
+ <div class="cl" id="cl"></div>
+</div></section>
+
+<!-- BONNE VS MAUVAISE -->
+<style>
+.game{background:var(--sea);border-radius:14px;padding:20px;margin:16px 0 28px;display:grid;gap:10px}
+.game .st{font-size:21px;font-weight:700;min-height:3em}
+#gFb{font-weight:600;min-height:1.5em}
+.cmp{display:grid;gap:10px}
+.cr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.cr>div{padding:12px 14px}.cr .t{font-weight:800;background:var(--soft)}
+.cr .g{border-left:5px solid var(--br)}.cr .b{border-left:5px solid var(--mg)}
+.cr small{display:block;font-weight:800;font-size:13px;margin-bottom:2px}
+.cr .g small{color:var(--br)}.cr .b small{color:var(--mg)}
+@media(max-width:700px){.cr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="v" id="pratiques"><div class="w">
+ <h2>Bonne ou mauvaise pratique ?</h2>
+ <div class="game">
+  <div class="row" style="justify-content:space-between"><strong>Jeu éclair</strong><span id="gScore">Score : 0 / 0</span></div>
+  <div class="st" id="gSt" aria-live="polite"></div>
+  <div class="row"><button class="p" id="gGood">Bonne pratique</button><button class="m" id="gBad">Mauvaise pratique</button><button id="gNext">Suivante</button></div>
+  <div id="gFb" aria-live="polite"></div>
+ </div>
+ <h3>Comparatif axe par axe</h3>
+ <div class="cmp" id="cmp"></div>
+</div></section>
+
+<!-- REX -->
+<style>
+.rex{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.rex .card dl{margin:0}.rex dt{font-weight:800;font-size:14px;color:var(--br);margin-top:8px}.rex dd{margin:0}
+</style>
+<section class="v" id="rex"><div class="w">
+ <h2>Retours d'expérience terrain</h2>
+ <p class="muted">Cas illustratifs composés pour la formation, inspirés de situations courantes en équipe Scrum.</p>
+ <div class="rex" id="rexList"></div>
+</div></section>
+
+<!-- QUIZ -->
+<style>
+.qz{max-width:820px}.qopt{display:block;width:100%;text-align:left;margin:6px 0;border-width:2px}
+.qopt.ok{border-color:var(--br);background:color-mix(in srgb,var(--br) 15%,var(--card))}
+.qopt.ko{border-color:var(--mg);background:color-mix(in srgb,var(--mg) 15%,var(--card))}
+.qex{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:10px}
+</style>
+<section class="v" id="quiz"><div class="w qz">
+ <h2>Quiz PSM I : la Sprint Retrospective</h2>
+ <p class="intro">Questions d'entraînement fondées sur le Scrum Guide 2020. Une explication s'affiche après chaque réponse.</p>
+ <div class="row" style="justify-content:space-between"><strong id="qPos"></strong><strong id="qSc"></strong></div>
+ <div class="card" id="qBox" style="margin-top:10px"></div>
+ <div class="row" style="margin-top:12px"><button class="p" id="qNext">Question suivante</button><button id="qRe">Recommencer</button></div>
+</div></section>
+</main>
+
+<style>
+#helpBtn{position:fixed;right:16px;bottom:16px;z-index:40;border-radius:99px;background:var(--mg);border-color:var(--mg);color:#fff;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#help{position:fixed;inset:auto 0 0 auto;top:0;width:min(420px,100%);z-index:50;background:var(--card);border-left:3px solid var(--ink);padding:22px;overflow-y:auto;transform:translateX(105%);transition:transform .25s}
+#help.open{transform:none}#help ul{padding-left:1.1em}
+footer{border-top:2px solid var(--line);padding:22px 0 80px;font-size:14px}
+</style>
+<style>
+#proj{position:fixed;inset:0;z-index:60;background:#13242e;color:#fbfbf2;display:none;flex-direction:column;padding:clamp(18px,4vw,48px)}
+#proj.on{display:flex}#proj .pq{flex:1;display:grid;align-content:center;gap:16px;max-width:1000px;margin:0 auto;width:100%}
+#proj h2{font-size:clamp(28px,5vw,54px);line-height:1.12}#proj button{background:transparent;color:#fbfbf2;border-color:#fbfbf2}
+#proj .pt{font-size:clamp(28px,4vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
+#proj .tag{background:#bfe3ee}
+</style>
+<div id="proj" role="dialog" aria-modal="true" aria-label="Mode projection">
+ <div class="row" style="justify-content:space-between"><strong id="prT"></strong><button id="prX">Fermer (Échap)</button></div>
+ <div class="pq"><div class="row"><span class="tag" id="prA"></span><span id="prN"></span></div><h2 id="prQ"></h2></div>
+ <div class="row" style="justify-content:space-between"><div class="row"><button id="prP">← Précédente</button><button id="prNx">Suivante →</button></div><div class="row"><span class="pt" id="prTm">04:00</span><button id="prGo">Minuteur</button></div></div>
+</div>
+<button id="helpBtn" aria-expanded="false" aria-controls="help">Aide contextuelle</button>
+<aside id="help" aria-label="Aide contextuelle"><div class="row" style="justify-content:space-between"><h3 id="hT" style="margin:0">Aide</h3><button id="hX">Fermer</button></div><div id="hB"></div></aside>
+<footer><div class="w muted">Référence : Scrum Guide 2020 (Schwaber &amp; Sutherland), <a href="https://scrumguides.org/scrum-guide.html">scrumguides.org</a>. Les axes 11 et 12 enrichissent la rétrospective au-delà du Scrum Guide et s'abordent sur une base volontaire.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G={a:{n:'Analyser',c:'#8fcfe2'},l:{n:'Leviers',c:'#e9b48a'},e:{n:'Équipe & action',c:'#c9d98f'},h:{n:'Dimension humaine',c:'#f3a6cc'}};
+const AX=[
+{t:'Bilan & apprentissages',g:'a',q:["Qu'est-ce qui a bien ou mal fonctionné ?","Quelles leçons avons-nous apprises ?"],sg:'Pilier Inspection : partir des faits du Sprint (Sprint Goal atteint ou non, incréments Done, incidents).',at:'Timeline du Sprint, Mad / Sad / Glad, 4L (Liked, Learned, Lacked, Longed for).',tip:"Demandez des faits datés avant les opinions. « Quand ? Combien de fois ? Qu'avons-nous observé ? »",ok:"S'appuyer sur des faits : Sprint Goal, éléments Done, retours de la Sprint Review.",ko:"Conclure en deux minutes que « tout va bien » sans aucune donnée.",rex:"Une timeline dessinée au mur révèle deux jours perdus à attendre un environnement de test : personne ne l'avait signalé au Daily."},
+{t:'Blocages & obstacles',g:'a',q:["Qu'est-ce qui nous ralentit ?","Quels obstacles devons-nous éliminer ?"],sg:"Le Scrum Master provoque la suppression des obstacles au progrès de l'équipe.",at:'Speed Boat / Sailboat (les ancres), cercles de contrôle : contrôler, influencer, subir.',tip:"Classez chaque obstacle : ce que l'équipe contrôle, ce qu'elle influence, ce qu'elle subit. Agissez d'abord sur le premier cercle.",ok:"Chaque obstacle retenu a un propriétaire et une prochaine étape.",ko:"Une liste de plaintes que l'on retrouve identique trois Sprints plus tard.",rex:"Un obstacle « droits d'accès en production » revenait depuis 4 Sprints. Le Scrum Master l'a porté auprès de la direction SI avec l'impact mesuré : résolu en une semaine."},
+{t:'Risques & anticipation',g:'a',q:["Quels risques peuvent compromettre nos objectifs ?","Comment mieux les prévenir ?"],sg:"Transparence : rendre visibles les risques tôt permet d'adapter avant qu'il ne soit trop tard.",at:'Pre-mortem (« le prochain Sprint a échoué : pourquoi ? »), Sailboat (les rochers).',tip:"Limitez-vous aux 3 risques au plus fort couple probabilité × impact, chacun avec une mesure préventive.",ok:"Un pre-mortem court qui débouche sur une mesure préventive concrète.",ko:"Une heure de débat théorique sur des risques improbables.",rex:"Le pre-mortem fait ressortir la dépendance à un seul développeur sur le module paiement : binômage planifié dès le Sprint suivant."},
+{t:'Diminuer & réduire',g:'l',q:["Quelles activités, réunions et interruptions réduire ?","Quels gaspillages éliminer ?"],sg:"Lean : travail partiellement fait, attentes, changements de contexte, transferts, défauts.",at:'Starfish (zone « moins de »), cartographie des interruptions sur une semaine.',tip:"Mesurez avant de couper : comptez les interruptions ou les réunions d'une semaine type.",ok:"Réduire le travail en cours pour finir avant de commencer.",ko:"Supprimer le Daily Scrum « pour gagner du temps ».",rex:"Une équipe compte 23 sollicitations hors Sprint en une semaine. Elle crée un canal unique filtré par le Product Owner : le flux se stabilise."},
+{t:'Augmenter & renforcer',g:'l',q:["Quelles compétences et bonnes pratiques développer ?","Quels efforts et résultats renforcer ?"],sg:"Amélioration continue : capitaliser sur ce qui marche autant que corriger ce qui ne marche pas.",at:'Starfish (« plus de »), Kudos cards, matrice de compétences.',tip:"Nommez précisément la pratique qui a marché pour qu'elle soit reproductible.",ok:"Renforcer une pratique précise, par exemple les revues de code en binôme.",ko:"Des félicitations vagues que personne ne sait reproduire.",rex:"La matrice de compétences montre un seul testeur automaticien : l'équipe planifie deux sessions de partage par Sprint."},
+{t:'Arrêter & abandonner',g:'l',q:["Quelles mauvaises habitudes supprimer ?","Quelles pratiques inefficaces abandonner ?"],sg:"Adaptation : arrêter ce qui ne produit pas de valeur libère de la capacité.",at:'Start / Stop / Continue, liste « à ne plus faire ».',tip:"Une seule chose arrêtée et réellement tenue vaut mieux que cinq promesses.",ok:"Arrêter les rapports que personne ne lit, après vérification.",ko:"Abandonner les tests pour « livrer plus vite ».",rex:"L'équipe arrête le reporting hebdomadaire manuel ; les parties prenantes consultent désormais le Product Backlog et l'incrément en Sprint Review."},
+{t:'Innovation & expérimentation',g:'l',q:["Quelles nouvelles idées, méthodes et technologies tester ?","Comment sortir des habitudes et penser autrement ?"],sg:"Empirisme : formuler une hypothèse, l'expérimenter sur un Sprint, mesurer, décider.",at:'Lean Coffee, carte d\'expérience : « Nous croyons que… Nous le saurons quand… ».',tip:"Toute idée nouvelle devient une expérience timeboxée avec un critère de succès.",ok:"Tester le mob programming sur une User Story, puis en tirer le bilan.",ko:"Changer d'outil chaque Sprint sans jamais mesurer l'effet.",rex:"Expérience : demo directe aux utilisateurs terrain pendant un Sprint. Résultat jugé si utile qu'elle devient la norme en Sprint Review."},
+{t:'Sacrifices & renoncements',g:'l',q:["À quoi devons-nous renoncer pour atteindre l'essentiel ?","Quelles fausses priorités abandonner ?"],sg:"Valeur Focus : tout ce qui ne sert pas le Sprint Goal se discute.",at:'Matrice urgence / importance, liste des renoncements.',tip:"Pour chaque nouvel engagement, demandez : « À quoi renonçons-nous en échange ? »",ok:"Renoncer à un « nice to have » pour sécuriser le Sprint Goal.",ko:"Tout garder et ajouter, jusqu'à la surcharge.",rex:"Le Product Owner retire 3 éléments secondaires du Sprint : le Sprint Goal est atteint pour la première fois depuis 2 mois."},
+{t:'Collaboration & communication',g:'e',q:["Comment mieux travailler ensemble ?","Comment renforcer l'entraide, la confiance et l'autonomie ?"],sg:"Valeurs Ouverture et Respect ; équipe autogérée et pluridisciplinaire.",at:'Team Radar, Kudos, Directive première de Norm Kerth en ouverture.',tip:"Lisez la Directive première : chacun a fait de son mieux avec ce qu'il savait et le contexte du moment.",ok:"Parler des interactions et des processus, pas des personnes.",ko:"Pointer du doigt un membre de l'équipe devant tous.",rex:"Les tensions Dev / PO baissent quand l'équipe instaure un affinage du Product Backlog hebdomadaire commun."},
+{t:'Actions & engagements',g:'e',q:["Quelles actions concrètes entreprendre ?","Qui fait quoi et pour quand ?"],sg:"Les améliorations les plus impactantes sont traitées dès que possible ; elles peuvent être ajoutées au Sprint Backlog du Sprint suivant.",at:'Dot voting, plan d\'action SMART, revue des actions précédentes en ouverture.',tip:"Pas plus de 3 actions. Chaque action a un responsable, une échéance et un critère de réussite.",ok:"1 à 3 actions SMART, visibles dans le Sprint Backlog.",ko:"15 actions sans responsable, oubliées le lendemain.",rex:"Une équipe passe de 12 actions par rétro (presque aucune réalisée) à 2 actions inscrites au Sprint Backlog : elles sont faites."},
+{t:'Spiritualité & développement personnel',g:'h',q:["Comment renforcer nos valeurs, notre foi et notre discipline intérieure ?","Comment développer notre connaissance de soi, notre maîtrise émotionnelle et notre sagesse ?","Que devons-nous apprendre pour devenir de meilleures personnes et de meilleurs professionnels ?"],sg:"Hors Scrum Guide : enrichissement. Lien avec les 5 valeurs Scrum et le respect de chacun.",at:'Temps de réflexion individuel silencieux (3 min), revue des 5 valeurs Scrum, engagement personnel facultatif.',tip:"Invitez, n'imposez jamais. Chacun partage ce qu'il souhaite, selon ses propres convictions ; personne n'est évalué sur ses croyances.",ok:"Un temps de réflexion libre sur les valeurs et la maîtrise de soi, partagé volontairement.",ko:"Imposer une croyance ou juger la foi ou la vie privée d'un collègue.",rex:"Trois minutes de silence avant le partage améliorent la qualité des échanges : les plus réservés prennent davantage la parole."},
+{t:'Audace, niaque & détermination',g:'h',q:["Osons-nous sortir de notre zone de confort ?","Avons-nous suffisamment de courage pour affronter les difficultés ?","Comment renforcer notre persévérance, notre résilience, notre ambition et notre esprit de conquête ?"],sg:"Valeur Courage : faire ce qui est juste et affronter les problèmes difficiles. Rythme soutenable (Manifeste agile).",at:'Zones confort / apprentissage / panique, défi d\'équipe du Sprint.',tip:"Un défi ambitieux mais soutenable. L'audace ne veut pas dire heures supplémentaires.",ok:"Oser dire non à un engagement irréaliste et le justifier.",ko:"Glorifier l'héroïsme et les nuits blanches.",rex:"L'équipe ose présenter un incrément imparfait au client en Sprint Review : le retour précoce évite un mois de développement inutile."}
+];
+const LEV=[['Continuer','Préserver les bonnes pratiques','Que faisons-nous bien et devons garder ?'],['Arrêter','Éliminer les mauvaises pratiques','Que devons-nous cesser dès maintenant ?'],['Diminuer','Réduire les gaspillages','Que devons-nous faire moins ?'],['Augmenter','Renforcer les points forts','Que devons-nous faire davantage ?'],['Innover','Oser de nouvelles approches','Quelle expérience tenter ce Sprint ?'],['Renoncer','Se concentrer sur l\'essentiel','À quoi renonçons-nous pour l\'essentiel ?'],['Agir','Transformer les idées en résultats','Qui fait quoi, pour quand ?']];
+const DUO=[['dispersion','concentration'],['peur','audace'],['excuses','responsabilité'],['paroles','actions'],['ego','collaboration'],['procrastination','discipline'],['résignation','niaque']];
+const STEPS=[
+{n:'Préparer (avant la séance)',p:0,f:'Le Scrum Master',l:["Relire les actions du Sprint précédent et leur état","Rassembler les faits : Sprint Goal, éléments Done, incidents, retours de la Sprint Review","Choisir 2 à 4 axes et un format adapté","Préparer la salle ou le tableau en ligne"]},
+{n:'Ouvrir et créer la sécurité',p:10,f:'Axe 9',l:["Météo de l'équipe (check-in)","Lire la Directive première","Rappeler l'objectif et la timebox","Revoir les actions précédentes : faites, en cours, abandonnées"]},
+{n:'Collecter les faits',p:25,f:'Axes 1, 2, 3',l:["Timeline du Sprint","Ce qui a bien ou mal fonctionné","Obstacles et risques observés","Des faits avant les opinions"]},
+{n:'Comprendre et explorer',p:25,f:'Axes 4 à 8, 11, 12',l:["Regrouper les notes par thème","Analyse des causes : 5 pourquoi","Classer les idées dans les 7 leviers","Poser la question ultime"]},
+{n:'Décider des actions',p:25,f:'Axe 10',l:["Vote par points (3 points par personne)","1 à 3 actions SMART","Un responsable et une échéance par action","Ajouter les plus importantes au Sprint Backlog suivant"]},
+{n:'Clôturer',p:10,f:'Axe 9',l:["Résumer les décisions en 1 minute","ROTI","Remerciements et kudos","Rétro de la rétro : un mot pour améliorer le format"]},
+{n:'Suivre (après la séance)',p:0,f:'Toute la Scrum Team',l:["Rendre les actions visibles dans le Sprint Backlog","Les évoquer au Daily si besoin","Mesurer l'effet à la rétrospective suivante","Le Scrum Master fait remonter les obstacles hors de portée de l'équipe"]}
+];
+const CL={'Avant la séance':["Date et timebox fixées, Scrum Team complète invitée","Actions précédentes relues","Faits du Sprint rassemblés","Axes et format choisis","Matériel prêt : tableau, post-its, minuteur","Personnes à distance équipées"],'Pendant la séance':["Directive première rappelée","Chacun a pu s'exprimer, y compris les plus discrets","Faits séparés des opinions","Discussion sur les processus, pas sur les personnes","Timebox respectée","1 à 3 actions SMART décidées","Chaque action a un responsable et une échéance"],'Après la séance':["Actions ajoutées au Sprint Backlog suivant","Photo ou export du tableau partagé avec l'équipe","Obstacles externes portés par le Scrum Master","Format ajusté selon le ROTI","Effet des actions vérifié à la rétro suivante"]};
+const GEN=[["Le manager hiérarchique assiste pour « suivre l'ambiance ».",0,"La rétrospective appartient à la Scrum Team. Une présence extérieure non souhaitée par l'équipe réduit la transparence."],["Le Product Owner participe à la rétrospective.",1,"Le Product Owner est membre de la Scrum Team : il participe."],["On annule la rétro car « tout va bien ».",0,"La rétrospective n'est jamais facultative : il y a toujours quelque chose à améliorer."],["L'équipe change de format régulièrement.",1,"Varier les formats évite la routine et fait émerger d'autres sujets."],["Le Scrum Master décide seul des actions.",0,"La Scrum Team s'autogère : elle décide elle-même de ses améliorations."],["On attend la rétro pour corriger un problème urgent.",0,"On peut s'améliorer à tout moment ; la rétro est un point formel, pas le seul moment."],["On revoit les actions du Sprint précédent en ouverture.",1,"Cela boucle le cycle d'apprentissage et donne du sens aux engagements."],["La rétro déborde de 2 h « parce que c'est intéressant ».",0,"La timebox est un plafond à respecter."]];
+const REX=[
+{t:'La rétro qui tournait en rond',c:"Équipe de 7 développeurs, Sprints de 2 semaines. Format Start / Stop / Continue identique depuis 6 mois.",s:"Participation en baisse, mêmes sujets à chaque séance.",a:"Rotation des axes avec la roue, nouveau format à chaque Sprint, ROTI en clôture.",r:"Les ROTI remontent, de nouveaux sujets émergent (renoncements, innovation).",l:"La forme compte autant que le fond : varier relance l'engagement."},
+{t:'Douze actions, zéro réalisée',c:"Équipe projet ERP, chaque rétrospective produisait une longue liste d'actions.",s:"Aucune action suivie, découragement général.",a:"Règle : 2 actions maximum, avec responsable, échéance, et inscription au Sprint Backlog.",r:"Les actions sont réalisées et vérifiées à la rétro suivante.",l:"Moins d'actions, mais tenues : l'axe 10 est le juge de paix."},
+{t:'Le silence en présence du chef',c:"Un responsable de service s'invitait à chaque rétrospective.",s:"Personne n'osait aborder les vrais sujets.",a:"Le Scrum Master explique que l'événement appartient à la Scrum Team et propose un autre canal au responsable (Sprint Review).",r:"Les obstacles organisationnels remontent enfin, en confiance.",l:"La sécurité psychologique conditionne la transparence."},
+{t:'La chasse au coupable',c:"Après un incident en production, la rétro vire au procès d'un développeur.",s:"Tensions, repli, risque de départ.",a:"Lecture de la Directive première, analyse 5 pourquoi centrée sur le processus.",r:"Ajout d'un critère de test à la Definition of Done ; l'équipe se ressoude.",l:"On corrige le système, pas les personnes."},
+{t:'Oser montrer l\'imparfait',c:"Équipe produit qui ne présentait que des fonctionnalités « parfaites ».",s:"Retours clients tardifs, reprises coûteuses.",a:"Défi de l'axe 12 : présenter un incrément partiel mais Done en Sprint Review.",r:"Changement de cap décidé tôt par le Product Owner.",l:"Le courage d'exposer tôt réduit le risque."},
+{t:'Le moment de silence',c:"Équipe mêlant profils très extravertis et très réservés.",s:"Les mêmes voix dominaient chaque séance.",a:"Trois minutes de réflexion individuelle écrite avant tout échange (axe 11), partage volontaire.",r:"Plus d'idées, mieux réparties entre les membres.",l:"La connaissance de soi et l'écoute nourrissent la collaboration."}
+];
+const QZ=[
+["Quel est l'objectif de la Sprint Retrospective ?",["Planifier des moyens d'augmenter la qualité et l'efficacité","Présenter l'incrément aux parties prenantes","Mettre à jour le Product Backlog","Évaluer la performance individuelle"],0,"Selon le Scrum Guide 2020, la rétrospective sert à planifier des moyens d'augmenter la qualité et l'efficacité."],
+["Quelle est la timebox maximale pour un Sprint d'un mois ?",["1 heure","2 heures","3 heures","4 heures"],2,"3 heures maximum pour un Sprint d'un mois ; généralement moins pour un Sprint plus court."],
+["Qui participe à la Sprint Retrospective ?",["Les Developers uniquement","Le Scrum Master et les Developers","La Scrum Team : Product Owner, Scrum Master, Developers","Toutes les parties prenantes"],2,"C'est un événement de la Scrum Team, Product Owner compris."],
+["À quel moment a lieu la Sprint Retrospective ?",["Au début du Sprint","Après la Sprint Review, elle conclut le Sprint","Avant la Sprint Review","Chaque fois qu'un problème survient"],1,"Elle conclut le Sprint, après la Sprint Review."],
+["Que devient une amélioration à fort impact identifiée en rétrospective ?",["Elle attend la prochaine release","Elle est traitée dès que possible et peut être ajoutée au Sprint Backlog du Sprint suivant","Elle est validée par le management","Elle est notée dans un compte rendu"],1,"Le Scrum Guide indique que les améliorations les plus impactantes sont traitées au plus vite et peuvent aller au Sprint Backlog suivant."],
+["Que la Scrum Team inspecte-t-elle pendant la rétrospective ?",["Uniquement la vélocité","Les individus, interactions, processus, outils et la Definition of Done","Le budget du projet","Le travail de chaque développeur"],1,"Ce sont les cinq éléments cités par le Scrum Guide."],
+["L'équipe doit-elle attendre la rétrospective pour s'améliorer ?",["Oui, c'est le seul moment prévu","Non, on peut s'améliorer à tout moment","Oui, sauf accord du Product Owner","Seulement pendant le Daily Scrum"],1,"La rétrospective est un moment formel, mais l'amélioration peut avoir lieu à tout moment."],
+["Quel est le rôle du Scrum Master pendant la rétrospective ?",["Décider des actions à la place de l'équipe","S'assurer que l'événement a lieu, est positif, productif et tenu dans la timebox","Noter les erreurs de chacun","Rédiger le rapport pour la direction"],1,"Le Scrum Master facilite et coache ; l'équipe autogérée décide de ses améliorations."],
+["Le Sprint s'est très bien passé. Que faire de la rétrospective ?",["L'annuler","La raccourcir à 5 minutes sans objectif","La tenir : il y a toujours des améliorations possibles","La remplacer par une Sprint Review"],2,"Aucun événement Scrum n'est facultatif ; un bon Sprint est aussi source d'apprentissage."],
+["Quelle valeur Scrum est la plus sollicitée pour aborder un problème difficile en rétro ?",["Focus","Courage","Engagement","Aucune"],1,"Le Courage : faire ce qui est juste et traiter les problèmes difficiles, appuyé par l'Ouverture et le Respect."]
+];
+const HELP={
+guide:["Guide pas à pas",["La rétrospective conclut le Sprint ; timebox : 3 h max pour un Sprint d'un mois.","Les pourcentages répartissent la timebox ; adaptez-les au contexte.","Préparation et suivi se font hors séance mais conditionnent le résultat.","Format de référence : Derby & Larsen (Agile Retrospectives), 5 phases."]],
+axes:["Les 12 axes",["Les axes 1 à 10 se rattachent directement à l'inspection prévue par le Scrum Guide.","Les axes 11 et 12 sont un enrichissement : abordez-les sur une base volontaire et dans le respect des convictions de chacun.","Choisissez 2 à 4 axes par séance.","Le bouton « Voir sur la roue » ouvre la fiche complète en haut de page."]],
+leviers:["Les 7 leviers",["Chaque idée doit trouver son levier.","Le levier « Agir » est obligatoire : sans action, la rétro n'a servi à rien.","Le levier « Renoncer » protège le Focus et le Sprint Goal."]],
+outils:["Boîte à outils",["Météo et ROTI : anonymes, cliquez une fois par personne.","Tableau : 3 points de vote par personne est une règle courante.","Les données restent dans ce navigateur : copiez-les avant de fermer.","Le minuteur reprend la répartition du guide pas à pas."]],
+votes:["Votes & concepts",["Vote de confiance (Fist of Five) : on vote sur une proposition, tous en même temps, pour éviter l'effet de suivisme.","Toute main à 1 ou 2 doigts donne la parole à la personne : on écoute, on ajuste, on revote.","Échelle de couleurs : évaluez le Sprint ou chacun des 12 axes ; les rouges et oranges orientent vers les leviers Arrêter, Diminuer et Agir.","Safety Check en début de séance : si la moyenne est sous 3, passez à un format anonyme.","Matrice impact / effort et cercles de contrôle servent à choisir les 1 à 3 actions finales."]],
+checklist:["Check-list",["Cochez au fil de la préparation et de la séance.","Les cases restent cochées dans ce navigateur."]],
+pratiques:["Bonne ou mauvaise pratique",["Le jeu éclair mélange situations générales et pratiques par axe.","Idéal en ouverture de formation ou en révision PSM I."]],
+rex:["Retours d'expérience",["Chaque cas suit : contexte, symptôme, action, résultat, leçon.","Demandez aux participants de raconter un cas vécu sur le même modèle."]],
+exemples:["10 exemples complets",["Choisissez l'exemple le plus proche de votre Sprint, puis adaptez le contexte.","Chaque exemple contient : contexte, format, déroulé minuté, 10 questions, observations types, actions SMART, indicateur et piège à éviter.","« Mode projection » affiche les 10 questions une à une, avec un minuteur, pour animer en salle.","« Copier la rétro » produit un texte à coller dans un compte rendu ou sur WhatsApp."]],
+prompts:["Prompts IA",["Chaque prompt demande à une IA exactement 10 questions : 2 d'ouverture, 3 de faits, 3 de causes, 2 de décision.","L'exemple de sortie montre le résultat attendu.","Le générateur assemble un prompt à partir de votre contexte et des axes cochés.","Relisez toujours les questions générées : vérifiez qu'elles sont sans blâme et conformes au Scrum Guide."]],
+quiz:["Quiz PSM I",["Questions fondées sur le Scrum Guide 2020.","À l'examen, attention aux mots « toujours », « seulement », « doit »."]]
+};
+const TABS=[['guide','Guide pas à pas'],['exemples','10 exemples'],['prompts','Prompts IA'],['axes','12 axes'],['leviers','7 leviers'],['outils','Outils ludiques'],['votes','Votes & concepts'],['checklist','Check-list'],['pratiques','Bonne vs mauvaise'],['rex','REX'],['quiz','Quiz PSM']];
+
+let S={cur:0,board:[],acts:[],w:[0,0,0,0,0],r:[0,0,0,0,0],cl:{},len:2};
+try{Object.assign(S,JSON.parse(localStorage.getItem('retro12')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('retro12',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.data?.board)Object.assign(S,window.claude.hot.data);
+
+/* Wheel */
+const svg=$('wheel'),R=230,cx=250,cy=250;
+const pt=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+let ws=`<g id="wg">`;
+AX.forEach((x,i)=>{const a0=i*30-15,a1=i*30+15,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[i0,j0]=pt(a0,78),[i1,j1]=pt(a1,78),[tx,ty]=pt(i*30,182),[lx,ly]=pt(i*30,128);
+ws+=`<g class="seg" data-i="${i}" tabindex="0" role="button" aria-label="Axe ${i+1} : ${esc(x.t)}"><path d="M${i0} ${j0}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${i1} ${j1}A78 78 0 0 0 ${i0} ${j0}Z" fill="${G[x.g].c}" stroke="#13242e" stroke-width="2"/><circle cx="${tx}" cy="${ty}" r="20" fill="#fbfbf2" stroke="#13242e" stroke-width="2"/><text x="${tx}" y="${ty+6}" text-anchor="middle" font-weight="800" font-size="18" fill="#13242e">${i+1}</text><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#13242e" transform="rotate(${i*30>90&&i*30<270?i*30+180:i*30} ${lx} ${ly})">${esc(x.t.split(/[ ,]/)[0])}</text></g>`});
+ws+=`</g><circle cx="250" cy="250" r="74" fill="#13242e"/><text x="250" y="242" text-anchor="middle" fill="#fbfbf2" font-weight="800" font-size="22">RÉTRO</text><text x="250" y="266" text-anchor="middle" fill="#bfe3ee" font-size="13">12 axes · 7 leviers</text><path d="M250 6 L236 -18 L264 -18Z" transform="translate(0,22)" fill="#d6127e" stroke="#13242e" stroke-width="2"/>`;
+svg.innerHTML=ws;svg.setAttribute('viewBox','0 -4 500 508');
+let rot=0;
+const show=i=>{S.cur=(i+12)%12;const x=AX[S.cur];save();
+ svg.querySelectorAll('.seg path').forEach((p,k)=>{p.setAttribute('stroke-width',k===S.cur?5:2);p.setAttribute('stroke',k===S.cur?'#d6127e':'#13242e')});
+ $('axisPanel').innerHTML=`<span class="tag" style="background:${G[x.g].c};color:#13242e">${G[x.g].n} · Axe ${S.cur+1} / 12</span><h3 style="margin-top:8px">${esc(x.t)}</h3><ul style="margin:.2em 0 .6em;padding-left:1.1em">${x.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><details><summary style="cursor:pointer;font-weight:700">Aide du facilitateur, bonne vs mauvaise pratique, REX</summary><p><b>Lien Scrum :</b> ${esc(x.sg)}</p><p><b>Ateliers :</b> ${esc(x.at)}</p><p><b>Conseil :</b> ${esc(x.tip)}</p><p style="border-left:4px solid var(--br);padding-left:10px"><b>Bonne :</b> ${esc(x.ok)}</p><p style="border-left:4px solid var(--mg);padding-left:10px"><b>Mauvaise :</b> ${esc(x.ko)}</p><p><b>REX :</b> ${esc(x.rex)}</p></details>`};
+svg.addEventListener('click',e=>{const g=e.target.closest('.seg');if(g)show(+g.dataset.i)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.seg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+g.dataset.i)}});
+const spin=()=>{const i=Math.floor(Math.random()*12);rot=rot-(rot%360)-360*4-i*30;$('wg').style.transform=`rotate(${rot}deg)`;
+ const done=()=>show(i);matchMedia('(prefers-reduced-motion:reduce)').matches?done():setTimeout(done,3200)};
+$('spin').onclick=spin;$('prevA').onclick=()=>show(S.cur-1);$('nextA').onclick=()=>show(S.cur+1);
+$('spin2').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(spin,400)};
+show(S.cur);
+
+/* Tabs */
+$('tabs').innerHTML=TABS.map(([id,n])=>`<a href="#${id}" data-t="${id}">${n}</a>`).join('');
+const route=()=>{const h=location.hash.slice(1),id=TABS.some(t=>t[0]===h)?h:'guide';
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===id?'page':'false'));
+ const [t,l]=HELP[id];$('hT').textContent='Aide : '+t;$('hB').innerHTML=`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted">Rappel : SCRUM = Inspecter + Apprendre + Adapter + Progresser.</p>`};
+addEventListener('hashchange',route);route();
+$('helpBtn').onclick=()=>{const o=$('help').classList.toggle('open');$('helpBtn').setAttribute('aria-expanded',o)};
+$('hX').onclick=()=>{$('help').classList.remove('open');$('helpBtn').setAttribute('aria-expanded','false')};
+
+/* Guide */
+const fmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+String(r).padStart(2,'0'):''}`:`${r} min`};
+const total=()=>S.len*45;
+const drawSteps=()=>{$('sprintLen').value=S.len;$('tbox').textContent=fmt(total());
+ $('steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><div class="n">${i===0?'Av':i===6?'Ap':i}</div><div><h3>${esc(s.n)}</h3><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="side"><div class="muted" style="font-size:14px">${esc(s.f)}</div><div class="dur">${s.p?fmt(total()*s.p/100):'Hors séance'}</div>${s.p?`<div class="bar"><i style="width:${s.p*4}%"></i></div>`:''}</div></div>`).join('');
+ $('tphase').innerHTML=STEPS.filter(s=>s.p).map(s=>`<option value="${Math.round(total()*s.p/100)}">${esc(s.n)} · ${fmt(total()*s.p/100)}</option>`).join('');resetT()};
+$('sprintLen').onchange=e=>{S.len=+e.target.value;save();drawSteps()};
+
+/* Axes grid */
+let fil='all';
+const drawAx=()=>{$('axFilters').innerHTML=[['all','Tous']].concat(Object.entries(G).map(([k,v])=>[k,v.n])).map(([k,n])=>`<button data-f="${k}" aria-pressed="${fil===k}">${esc(n)}</button>`).join('');
+ $('axGrid').innerHTML=AX.map((x,i)=>fil!=='all'&&x.g!==fil?'':`<div class="card ax" style="--c:${G[x.g].c}"><h3><span class="num">${i+1}</span>${esc(x.t)}</h3><ul>${x.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><p class="muted" style="font-size:15px;margin:0">${esc(x.at)}</p><button data-go="${i}">Voir sur la roue</button></div>`).join('')};
+$('axFilters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){fil=b.dataset.f;drawAx()}};
+$('axGrid').onclick=e=>{const b=e.target.closest('[data-go]');if(b){show(+b.dataset.go);window.scrollTo({top:0,behavior:'smooth'})}};
+drawAx();
+
+/* Leviers */
+$('levList').innerHTML=LEV.map(l=>`<div class="lr"><b>${l[0]}</b><span>${l[1]}</span><span class="q">${l[2]}</span></div>`).join('');
+$('duo').innerHTML=DUO.map(d=>`<div>Moins de <s>${d[0]}</s>, plus de <strong>${d[1]}</strong></div>`).join('')+`<div>Plus de <strong>foi, de connaissance et de détermination</strong></div>`;
+
+/* Tools: draw 3 */
+$('draw3').onclick=()=>{const a=[...Array(12).keys()].sort(()=>Math.random()-.5).slice(0,3).sort((x,y)=>x-y);$('pick').innerHTML=a.map(i=>`<div>${i+1}. ${esc(AX[i].t)}</div>`).join('')};
+/* Weather */
+const WX=[['Soleil','<circle cx="17" cy="17" r="8" fill="#f2b705"/>'],['Éclaircies','<circle cx="13" cy="13" r="7" fill="#f2b705"/><ellipse cx="20" cy="21" rx="10" ry="6" fill="#9fb3bb"/>'],['Nuageux','<ellipse cx="17" cy="18" rx="13" ry="8" fill="#9fb3bb"/>'],['Pluie','<ellipse cx="17" cy="14" rx="13" ry="7" fill="#7d909a"/><path d="M10 24l-2 6M17 24l-2 6M24 24l-2 6" stroke="#3a8fd6" stroke-width="2.5"/>'],['Orage','<ellipse cx="17" cy="13" rx="13" ry="7" fill="#4b5d66"/><path d="M18 18l-5 8h5l-3 7 8-10h-5l3-5z" fill="#f2b705"/>']];
+const drawW=()=>{$('weather').innerHTML=WX.map((w,i)=>`<button data-w="${i}" aria-label="${w[0]}"><svg viewBox="0 0 34 34">${w[1]}</svg>${w[0]}<span class="ct">${S.w[i]}</span></button>`).join('');const n=S.w.reduce((a,b)=>a+b,0);$('wsum').textContent=n?`${n} vote(s)`:'Aucun vote'};
+$('weather').onclick=e=>{const b=e.target.closest('[data-w]');if(b){S.w[+b.dataset.w]++;save();drawW()}};
+$('wreset').onclick=()=>{S.w=[0,0,0,0,0];save();drawW()};drawW();
+/* ROTI */
+const RL=['Perdu','Faible','Correct','Bon','Excellent'];
+const drawR=()=>{$('roti').innerHTML=RL.map((l,i)=>`<button data-r="${i}"><b style="font-size:20px">${i+1}</b><small>${l}</small><span>${S.r[i]}</span></button>`).join('');const n=S.r.reduce((a,b)=>a+b,0),m=n?S.r.reduce((a,b,i)=>a+b*(i+1),0)/n:0;$('rsum').textContent=n?`Moyenne ${m.toFixed(1)} / 5 sur ${n} vote(s)`:'Aucun vote'};
+$('roti').onclick=e=>{const b=e.target.closest('[data-r]');if(b){S.r[+b.dataset.r]++;save();drawR()}};
+$('rreset').onclick=()=>{S.r=[0,0,0,0,0];save();drawR()};drawR();
+/* Timer */
+let tl=0,ti=null;const td=()=>{$('tdisp').textContent=`${String(Math.floor(tl/60)).padStart(2,'0')}:${String(tl%60).padStart(2,'0')}`;$('tdisp').classList.toggle('end',tl===0&&!!ti===false&&$('tgo').dataset.ran==='1')};
+function resetT(){clearInterval(ti);ti=null;tl=(+$('tphase').value||5)*60;$('tgo').textContent='Démarrer';$('tgo').dataset.ran='0';td()}
+$('tphase').onchange=resetT;$('treset').onclick=resetT;$('tplus').onclick=()=>{tl+=60;td()};
+$('tgo').onclick=()=>{if(ti){clearInterval(ti);ti=null;$('tgo').textContent='Reprendre'}else{$('tgo').dataset.ran='1';$('tgo').textContent='Pause';ti=setInterval(()=>{tl=Math.max(0,tl-1);if(!tl){clearInterval(ti);ti=null;$('tgo').textContent='Terminé'}td()},1000)}};
+/* Board */
+$('nLev').innerHTML=LEV.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('');
+const drawB=()=>{$('cols').innerHTML=LEV.map((l,i)=>{const ns=S.board.map((n,k)=>({...n,k})).filter(n=>n.l===i);return `<div class="col"><h4>${l[0]}<span class="muted">${ns.length}</span></h4>${ns.map(n=>`<div class="note">${esc(n.t)}<div class="row"><button data-v="${n.k}" aria-label="Voter">+1 · ${n.v}</button><button data-d="${n.k}" aria-label="Supprimer la note">Suppr.</button></div></div>`).join('')}</div>`}).join('')};
+$('nAdd').onclick=()=>{const t=$('nText').value.trim();if(!t)return;S.board.push({t,l:+$('nLev').value,v:0});$('nText').value='';save();drawB()};
+$('nText').onkeydown=e=>{if(e.key==='Enter')$('nAdd').click()};
+$('cols').onclick=e=>{const v=e.target.closest('[data-v]'),d=e.target.closest('[data-d]');if(v)S.board[+v.dataset.v].v++;if(d)S.board.splice(+d.dataset.d,1);if(v||d){save();drawB()}};
+$('bSort').onclick=()=>{S.board.sort((a,b)=>b.v-a.v);save();drawB()};
+let clr=0;$('bClear').onclick=()=>{if(!clr){clr=1;$('bMsg').textContent='Cliquez encore pour confirmer.';setTimeout(()=>{clr=0;$('bMsg').textContent=''},3000);return}S.board=[];clr=0;$('bMsg').textContent='Tableau vidé.';save();drawB()};
+const copy=(txt,m)=>{navigator.clipboard.writeText(txt).then(()=>$(m).textContent='Copié.',()=>$(m).textContent='Copie refusée par le navigateur.')};
+$('bCopy').onclick=()=>copy(LEV.map((l,i)=>`## ${l[0]}\n`+S.board.filter(n=>n.l===i).map(n=>`- ${n.t} (${n.v} vote(s))`).join('\n')).join('\n\n'),'bMsg');
+drawB();
+/* Actions */
+$('aAx').innerHTML=AX.map((x,i)=>`<option value="${i}">Axe ${i+1} · ${esc(x.t)}</option>`).join('');$('aAx').value=9;
+const dfr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR'):'date à fixer';
+const drawA=()=>{$('acts').innerHTML=S.acts.map((a,k)=>`<li><b>${esc(a.w)}</b> · ${esc(a.p||'responsable à désigner')} · ${dfr(a.d)}<br><span class="muted">${esc(a.h||'critère à préciser')} · Axe ${a.x+1}</span> <button data-ad="${k}" style="min-height:34px;padding:2px 9px;font-size:14px;border-width:1px">Suppr.</button></li>`).join('')||'<li class="muted">Aucune action pour le moment.</li>';$('aMsg').textContent=S.acts.length>3?'Plus de 3 actions : pensez à prioriser.':''};
+$('aAdd').onclick=()=>{const w=$('aWhat').value.trim();if(!w)return;S.acts.push({w,p:$('aWho').value.trim(),d:$('aWhen').value,h:$('aHow').value.trim(),x:+$('aAx').value});['aWhat','aWho','aWhen','aHow'].forEach(i=>$(i).value='');save();drawA()};
+$('acts').onclick=e=>{const b=e.target.closest('[data-ad]');if(b){S.acts.splice(+b.dataset.ad,1);save();drawA()}};
+$('aCopy').onclick=()=>copy('PLAN D\'ACTION RÉTROSPECTIVE\n'+S.acts.map((a,i)=>`${i+1}. ${a.w} | ${a.p||'?'} | ${dfr(a.d)} | ${a.h||'?'} | Axe ${a.x+1}`).join('\n'),'aMsg');
+drawA();
+
+/* Checklist */
+const keys=[];$('cl').innerHTML=Object.entries(CL).map(([h,l],gi)=>`<div class="card"><h3>${h}</h3>${l.map((x,i)=>{const k=gi+'-'+i;keys.push(k);return `<label><input type="checkbox" data-k="${k}" ${S.cl[k]?'checked':''}><span>${esc(x)}</span></label>`}).join('')}</div>`).join('');
+const clp=()=>{const n=keys.filter(k=>S.cl[k]).length,p=Math.round(n/keys.length*100);$('clPct').textContent=`${p} % · ${n} / ${keys.length}`;$('clBar').style.width=p+'%'};
+$('cl').onchange=e=>{const k=e.target.dataset.k;if(k){S.cl[k]=e.target.checked;save();clp()}};
+$('clReset').onclick=()=>{S.cl={};$('cl').querySelectorAll('input').forEach(i=>i.checked=false);save();clp()};clp();
+
+/* Bonne vs mauvaise */
+$('cmp').innerHTML=AX.map((x,i)=>`<div class="cr"><div class="t">${i+1}. ${esc(x.t)}</div><div class="g"><small>Bonne pratique</small>${esc(x.ok)}</div><div class="b"><small>Mauvaise pratique</small>${esc(x.ko)}</div></div>`).join('');
+const POOL=GEN.concat(AX.flatMap((x,i)=>[[x.ok,1,`Axe ${i+1} : ${x.tip}`],[x.ko,0,`Axe ${i+1} : préférez plutôt « ${x.ok} »`]]));
+let gi=-1,gs=0,gn=0,ga=false;
+const gNext=()=>{gi=Math.floor(Math.random()*POOL.length);ga=false;$('gSt').textContent=POOL[gi][0];$('gFb').textContent=''};
+const gAns=v=>{if(ga)return;ga=true;gn++;const ok=POOL[gi][1]===v;if(ok)gs++;$('gScore').textContent=`Score : ${gs} / ${gn}`;$('gFb').textContent=(ok?'Exact. ':'Non. ')+POOL[gi][2]};
+$('gGood').onclick=()=>gAns(1);$('gBad').onclick=()=>gAns(0);$('gNext').onclick=gNext;gNext();
+
+/* REX */
+$('rexList').innerHTML=REX.map(r=>`<div class="card"><h3>${esc(r.t)}</h3><dl><dt>Contexte</dt><dd>${esc(r.c)}</dd><dt>Symptôme</dt><dd>${esc(r.s)}</dd><dt>Action</dt><dd>${esc(r.a)}</dd><dt>Résultat</dt><dd>${esc(r.r)}</dd><dt>Leçon</dt><dd><b>${esc(r.l)}</b></dd></dl></div>`).join('');
+
+/* Quiz */
+let qi=0,qs=0,qa=false;
+const qDraw=()=>{if(qi>=QZ.length){$('qBox').innerHTML=`<h3>Terminé : ${qs} / ${QZ.length}</h3><p>${qs>=8?'Niveau certification atteint sur ce thème.':'Relisez le guide pas à pas et le Scrum Guide, puis recommencez.'}</p>`;$('qPos').textContent='';$('qNext').disabled=true;return}
+ const q=QZ[qi];qa=false;$('qNext').disabled=false;$('qPos').textContent=`Question ${qi+1} / ${QZ.length}`;$('qSc').textContent=`Score : ${qs}`;
+ $('qBox').innerHTML=`<h3>${esc(q[0])}</h3>${q[1].map((o,i)=>`<button class="qopt" data-q="${i}">${esc(o)}</button>`).join('')}<div id="qEx"></div>`};
+$('qBox').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||qa)return;qa=true;const q=QZ[qi],i=+b.dataset.q;if(i===q[2])qs++;
+ $('qBox').querySelectorAll('.qopt').forEach((x,k)=>{if(k===q[2])x.classList.add('ok');else if(k===i)x.classList.add('ko')});
+ $('qEx').innerHTML=`<div class="qex"><b>${i===q[2]?'Bonne réponse.':'Pas tout à fait.'}</b> ${esc(q[3])}</div>`;$('qSc').textContent=`Score : ${qs}`};
+$('qNext').onclick=()=>{qi++;qDraw()};$('qRe').onclick=()=>{qi=0;qs=0;qDraw()};qDraw();
+
+/* ===== 10 EXEMPLES ===== */
+const EX=[
+{t:"Sprint réussi : capitaliser sans s'endormir",ctx:"Équipe Mobile Money, 6 Developers, Sprint de 2 semaines. Sprint Goal atteint, 9 éléments Done sur 9, retours très positifs en Sprint Review.",fmt:"Starfish + défi d'équipe",d:90,ax:[1,5,12],
+pl:["Météo + rappel des 2 actions précédentes","Timeline des succès du Sprint","Starfish : zones Continuer et Augmenter","Vote par points : 2 actions + 1 défi","Kudos et ROTI"],
+q:[[1,"Quel moment du Sprint vous a rendu le plus fier, et pourquoi ?"],[1,"Quels faits montrent que le Sprint Goal a apporté de la valeur aux utilisateurs ?"],[5,"Quelle pratique précise a fait la différence ce Sprint ?"],[5,"Comment la rendre systématique sans dépendre d'une seule personne ?"],[1,"Qu'avons-nous appris que nous ignorions au début du Sprint ?"],[3,"Quel risque ce succès pourrait-il masquer ?"],[9,"Qui a aidé qui, et comment saluer cette entraide ?"],[12,"Quel défi plus ambitieux sommes-nous prêts à relever au prochain Sprint ?"],[8,"À quoi renoncer pour relever ce défi à un rythme soutenable ?"],[10,"Quelles 2 actions garderont cet élan, qui les porte et pour quand ?"]],
+ob:[[0,"Affinage du Product Backlog en milieu de Sprint"],[0,"Binômage sur les User Stories complexes"],[3,"Tests automatisés avant chaque merge"],[4,"Démo directe à des agents terrain"],[2,"Réunions de synchronisation hors Daily"],[6,"Préparer la prochaine montée de version"]],
+ac:[["Binômage systématique sur toute User Story de plus de 5 points","Developers (référente : Awa)","Sprint suivant","100 % des stories complexes en binôme"],["Démo de l'incrément à 3 agents terrain en Sprint Review","Product Owner","Prochaine Sprint Review","3 retours terrain collectés"]],
+k:"Sprint Goal atteint 2 Sprints de suite ; ROTI moyen supérieur ou égal à 4",tr:"Expédier la rétro en 15 minutes parce que « tout va bien »."},
+{t:"Sprint Goal manqué : comprendre sans accuser",ctx:"Équipe portail client assurance, 7 personnes, Sprint de 2 semaines. Sprint Goal non atteint : 4 éléments Done sur 8, deux User Stories bloquées par une API partenaire.",fmt:"Timeline + 5 pourquoi",d:90,ax:[1,2,10],
+pl:["Météo silencieuse de 1 à 5 + Directive première","Timeline jour par jour du Sprint","Cercles de contrôle + 5 pourquoi","Vote : 2 à 3 actions au Sprint Backlog","Résumé des décisions et ROTI"],
+q:[[9,"De 1 à 5, comment vous sentez-vous après ce Sprint, sans justifier ?"],[1,"Quels faits marquants retenez-vous, jour par jour ?"],[1,"À quel moment avons-nous su que le Sprint Goal était menacé ?"],[2,"Qu'est-ce qui nous a concrètement bloqués ?"],[2,"Ces obstacles étaient-ils sous notre contrôle, notre influence, ou hors de portée ?"],[3,"Quels signaux d'alerte aurions-nous pu repérer plus tôt au Daily Scrum ?"],[1,"Pourquoi ? Et encore pourquoi ? Quelle est la cause racine ?"],[8,"Le Sprint Goal était-il trop chargé ? Que fallait-il retirer ?"],[6,"Quelle habitude devons-nous arrêter pour éviter que cela se reproduise ?"],[10,"Quelles actions ajoutons-nous au prochain Sprint Backlog, avec qui et pour quand ?"]],
+ob:[[1,"Démarrer une story dont la dépendance externe n'est pas prête"],[2,"Six éléments ouverts en même temps"],[3,"Signaler les blocages dès le Daily"],[5,"Éléments sans lien avec le Sprint Goal"],[6,"Contrat d'interface avec le partenaire API"],[0,"Belle entraide sur les tests"]],
+ac:[["Critère « dépendances prêtes » avant d'intégrer un élément au Sprint","Product Owner et Developers","Prochain Sprint Planning","Aucun élément bloqué par une dépendance externe"],["Limiter le travail en cours à 3 éléments simultanés","Developers","Dès le Sprint suivant","Visible chaque jour sur le tableau"],["Porter le retard de l'API auprès du responsable partenariats","Scrum Master","Sous 5 jours","Date d'engagement obtenue"]],
+k:"Taux de Sprint Goal atteint ; nombre d'éléments bloqués",tr:"Chercher un coupable, ou accuser le partenaire sans regarder ce que l'équipe contrôle."},
+{t:"Après un incident en production : rétro sans blâme",ctx:"Équipe facturation d'un distributeur d'électricité. Incident majeur pendant le Sprint : 3 heures d'indisponibilité du paiement en ligne.",fmt:"Chronologie sans blâme",d:90,ax:[3,9,10],
+pl:["Lecture de la Directive première","Chronologie minute par minute de l'incident","Signaux faibles, causes systémiques, Definition of Done","Actions préventives SMART","Remerciements à la cellule de crise et ROTI"],
+q:[[9,"Pouvons-nous lire ensemble la Directive première avant de commencer ?"],[1,"Que s'est-il passé, du premier signal à la résolution ?"],[1,"Qu'est-ce qui a bien fonctionné pendant la gestion de crise ?"],[3,"Quel signal faible précédait l'incident ?"],[2,"Qu'est-ce qui a ralenti la détection ou la résolution ?"],[1,"Quelle condition du processus a rendu l'erreur possible ?"],[4,"Quelle étape manuelle pouvons-nous réduire ou automatiser ?"],[9,"Comment la communication avec les parties prenantes a-t-elle été vécue ?"],[6,"Notre Definition of Done doit-elle évoluer, et comment ?"],[10,"Quelles actions préventives décidons-nous, qui les porte et pour quand ?"]],
+ob:[[0,"Cellule de crise réunie en 15 minutes"],[1,"Déployer le vendredi soir sans surveillance"],[3,"Supervision du module paiement"],[6,"Test de non-régression paiement dans la DoD"],[2,"Étapes manuelles du déploiement"],[4,"Déploiement progressif"]],
+ac:[["Ajouter un test de non-régression du paiement à la Definition of Done","Developers","Avant la fin du prochain Sprint","DoD mise à jour et appliquée"],["Alerte sur le taux d'échec des paiements","Developer référent supervision","Sous 1 semaine","Alerte en moins de 5 minutes lors d'un test"]],
+k:"Délai de détection ; délai de résolution",tr:"Transformer la rétro en procès de la personne qui a déployé."},
+{t:"Nouvelle équipe : premier Sprint ensemble",ctx:"Équipe constituée il y a 2 semaines : 5 Developers venant de 3 services, premier Sprint de 2 semaines avec un Product Owner nouvellement nommé.",fmt:"Team Radar + accords de travail",d:90,ax:[9,1,10],
+pl:["Un mot chacun sur ce premier Sprint","Team Radar : rôles, événements, communication","Attentes mutuelles et compétences cachées","Rédaction de 5 accords de travail","Valeur Scrum prioritaire et ROTI"],
+q:[[9,"En un mot, comment avez-vous vécu ce premier Sprint ensemble ?"],[9,"Qu'avez-vous découvert chez vos collègues qui vous a surpris ?"],[1,"Qu'est-ce qui a bien fonctionné dès le départ ?"],[1,"Qu'est-ce qui a été confus dans les responsabilités ou les événements Scrum ?"],[2,"Qu'est-ce qui vous a empêché d'avancer comme vous l'auriez voulu ?"],[9,"Comment préférez-vous recevoir de l'aide ou un retour ?"],[5,"Quelle compétence de l'équipe devrions-nous mieux exploiter ?"],[9,"Quels accords de travail voulons-nous écrire ensemble ?"],[11,"Quelle valeur Scrum voulons-nous incarner en priorité, et à quoi le verra-t-on ?"],[10,"Quelle première action améliore notre collaboration dès le prochain Sprint ?"]],
+ob:[[0,"Daily Scrum tenu en 15 minutes"],[3,"Partage de connaissances entre profils"],[6,"Écrire nos accords de travail"],[2,"Messages dispersés sur plusieurs canaux"],[4,"Café technique d'une heure par semaine"],[5,"Réunions de service redondantes"]],
+ac:[["Rédiger et afficher 5 accords de travail","Toute la Scrum Team, animée par le Scrum Master","Avant le prochain Sprint Planning","Accords visibles et relus à la rétro suivante"],["Un seul canal d'équipe pour les échanges du Sprint","Developers","Immédiat","Aucune décision prise hors canal"]],
+k:"Team Radar comparé d'un Sprint à l'autre",tr:"Imposer des règles venues du management au lieu de laisser l'équipe s'autogérer."},
+{t:"Dette technique et qualité en baisse",ctx:"Équipe ERP. La quantité de travail Done baisse depuis 3 Sprints ; bugs récurrents et code difficile à modifier.",fmt:"Sailboat + 7 leviers",d:90,ax:[4,6,10],
+pl:["Météo + faits : bugs réouverts, temps de cycle","Sailboat : ancres (dette) et rochers (risques)","Classement des idées dans les 7 leviers","Arbitrage capacité dette avec le Product Owner","Rappel des engagements et ROTI"],
+q:[[1,"Quels faits montrent que la dette technique nous ralentit ?"],[1,"Où avons-nous perdu le plus de temps ce Sprint ?"],[2,"Quelles parties du code redoutons-nous de toucher, et pourquoi ?"],[4,"Quels gaspillages pouvons-nous réduire dès maintenant ?"],[6,"Quelle pratique crée de la dette et doit cesser ?"],[5,"Quelle bonne pratique de qualité faut-il renforcer ?"],[3,"Quel risque prenons-nous si nous ne traitons pas cette dette ?"],[8,"À quelle fonctionnalité renoncer temporairement pour rembourser la dette ?"],[6,"Notre Definition of Done protège-t-elle assez la qualité ?"],[10,"Quelle part de capacité consacrer à la dette au prochain Sprint, avec le Product Owner ?"]],
+ob:[[1,"Fusionner sans revue de code"],[2,"Corrections urgentes non testées"],[3,"Refactoring continu"],[6,"Revue de code obligatoire dans la DoD"],[5,"Reporter une fonctionnalité secondaire"],[4,"Analyse statique automatisée"]],
+ac:[["Ajouter la revue de code par un pair à la Definition of Done","Developers","Dès le prochain Sprint","100 % des merges revus"],["Inscrire 2 éléments de dette technique au Sprint Backlog","Product Owner avec les Developers","Prochain Sprint Planning","2 éléments Done"]],
+k:"Bugs réouverts ; temps de cycle",tr:"Décider côté Developers seuls, sans impliquer le Product Owner dans l'arbitrage."},
+{t:"Équipe à distance : rester connectés",ctx:"Équipe répartie entre Abidjan, Dakar et Paris, Sprint de 2 semaines, tous les événements en visioconférence.",fmt:"Tableau en ligne + vote anonyme",d:90,ax:[9,4,2],
+pl:["Check-in : niveau de connexion à l'équipe","Moments d'isolement et freins techniques","Réunions et notifications à réduire","Plage commune et journal des décisions","Rituel à tester et ROTI"],
+q:[[9,"Caméra allumée ou non, à quel point vous sentez-vous connecté à l'équipe aujourd'hui ?"],[9,"À quel moment vous êtes-vous senti isolé pendant le Sprint ?"],[1,"Qu'est-ce qui a bien marché dans notre collaboration à distance ?"],[2,"Quels décalages (horaires, connexion, outils) nous ont freinés ?"],[4,"Quelles réunions ou notifications pourrions-nous réduire ?"],[9,"Comment rendre visibles les décisions prises hors réunion ?"],[5,"Quel moment d'échange informel voulons-nous renforcer ?"],[7,"Quel outil ou rituel à distance voulons-nous tester ?"],[3,"Quel risque la distance fait-elle peser sur la qualité ?"],[10,"Quelle action améliore notre travail à distance dès le prochain Sprint ?"]],
+ob:[[0,"Tableau partagé tenu à jour"],[2,"Notifications permanentes"],[3,"Pause café virtuelle"],[4,"Plage commune de travail synchrone"],[1,"Décisions prises en messages privés"],[6,"Journal des décisions"]],
+ac:[["Plage commune de travail de 10 h à 13 h GMT","Toute la Scrum Team","Prochain Sprint","Plage respectée 9 jours sur 10"],["Journal des décisions dans le canal d'équipe","Scrum Master","Sous 2 jours","Toutes les décisions tracées"]],
+k:"Participation aux événements ; décisions tracées",tr:"Laisser les personnes connectées par téléphone sans moyen de contribuer au tableau."},
+{t:"Surcharge et interruptions permanentes",ctx:"Équipe support et évolutions d'une banque : sollicitations urgentes chaque jour, environ 30 % du temps passé hors Sprint Backlog.",fmt:"Cartographie des interruptions + Starfish",d:90,ax:[4,8,2],
+pl:["Météo + décompte des interruptions","Carte des interruptions : qui, quand, quelle urgence","Renoncements et protection du Sprint Goal","Dispositif à tester : personne de garde, canal unique","Engagement de chacun et ROTI"],
+q:[[1,"Combien d'interruptions avons-nous subies ce Sprint, et de qui ?"],[2,"Lesquelles étaient vraiment urgentes ?"],[4,"Quelles demandes pourraient passer par le Product Owner plutôt que par nous ?"],[8,"À quoi renonçons-nous pour protéger le Sprint Goal ?"],[6,"Quelle habitude d'accepter « juste une petite demande » doit cesser ?"],[3,"Quel est l'impact de cette surcharge sur la qualité et sur nous ?"],[9,"Comment nous protéger mutuellement des sollicitations ?"],[7,"Quel dispositif tester : personne de garde, créneau dédié, autre ?"],[12,"Avons-nous le courage de dire non, et comment le dire avec respect ?"],[10,"Quelle règle simple appliquons-nous dès demain ?"]],
+ob:[[1,"Répondre aux demandes reçues en privé"],[2,"Changements de contexte incessants"],[5,"Demandes non priorisées par le Product Owner"],[4,"Rotation d'une personne de garde"],[3,"Visibilité des interruptions"],[6,"Canal unique de demandes"]],
+ac:[["Rotation d'une personne de garde par Sprint","Developers","Prochain Sprint","Interruptions des autres réduites de moitié"],["Toute demande passe par le Product Owner","Product Owner","Immédiat","Demandes tracées dans le Product Backlog"]],
+k:"Nombre d'interruptions ; part du temps consacrée au Sprint Goal",tr:"Se plaindre des parties prenantes sans proposer de canal alternatif."},
+{t:"Tensions entre Product Owner et Developers",ctx:"Éléments du Product Backlog jugés flous par les Developers, changements de priorité en cours de Sprint, échanges tendus.",fmt:"Écoute croisée puis accords",d:90,ax:[9,8,1],
+pl:["Attentes de chacun, sans interruption","Faits de tension décrits sans reproche","Affinage, priorités, communication","Accord écrit Product Owner et Developers","Maîtrise de soi et ROTI"],
+q:[[9,"Qu'attend chacun des autres pour bien travailler ?"],[9,"Quel moment de tension avez-vous vécu, décrit en faits et non en reproches ?"],[1,"Quels éléments du Product Backlog ont posé problème, et pourquoi ?"],[2,"À quel endroit la communication a-t-elle cassé ?"],[8,"Quels changements de priorité étaient vraiment nécessaires ?"],[9,"Comment le Product Owner et les Developers peuvent-ils affiner ensemble ?"],[6,"Quelle pratique crée la frustration et doit cesser ?"],[5,"Quel moment d'échange fonctionne bien et mérite plus de place ?"],[11,"Comment chacun peut-il garder la maîtrise de ses émotions quand la pression monte ?"],[10,"Quel accord concret adoptons-nous pour le prochain Sprint ?"]],
+ob:[[1,"Modifier le Sprint Backlog sans en parler aux Developers"],[3,"Affinage commun du Product Backlog"],[6,"Critères d'acceptation écrits avant le Sprint Planning"],[0,"Sprint Review appréciée des parties prenantes"],[2,"Messages écrits pour les sujets sensibles"],[4,"Exemples concrets dans chaque User Story"]],
+ac:[["Session d'affinage commune d'une heure par semaine","Product Owner et Developers","Dès le prochain Sprint","Éléments prêts au Sprint Planning"],["Tout changement en cours de Sprint se discute avec les Developers","Product Owner","Immédiat","Aucune modification non discutée"]],
+k:"Éléments prêts au Sprint Planning ; climat d'équipe",tr:"Laisser le Scrum Master arbitrer à la place des personnes concernées."},
+{t:"Expérimenter l'IA générative dans l'équipe",ctx:"Équipe data qui a testé pendant un Sprint un assistant de code IA pour accélérer les tests et la documentation.",fmt:"Lean Coffee + cartes d'expérience",d:90,ax:[7,12,1],
+pl:["Ce que chacun a essayé de nouveau","Résultats mesurés et hypothèses vérifiées","Lean Coffee : risques, usages utiles, usages à abandonner","Prochaine expérience et critère de succès","Partage des apprentissages et ROTI"],
+q:[[1,"Qu'avons-nous essayé de nouveau ce Sprint ?"],[1,"Quels résultats mesurables observons-nous ?"],[7,"Quelle hypothèse s'est vérifiée, laquelle a échoué ?"],[3,"Quels risques (qualité, sécurité, données) avons-nous identifiés ?"],[5,"Quel usage s'est révélé le plus utile ?"],[6,"Quel usage faut-il abandonner ?"],[9,"Comment partager ce que chacun a appris ?"],[12,"Quelle idée audacieuse voulons-nous tester ensuite ?"],[7,"Quel critère de succès fixons-nous pour la prochaine expérience ?"],[10,"Qui conduit l'expérience suivante, et pour quand ?"]],
+ob:[[4,"Générer les tests unitaires avec l'assistant"],[1,"Intégrer du code généré sans relecture"],[0,"Revue systématique du code généré"],[3,"Partage des prompts efficaces"],[5,"Usages sur données sensibles"],[6,"Charte d'usage de l'IA"]],
+ac:[["Rédiger une charte d'usage de l'IA (données, relecture)","Scrum Master avec 2 Developers","Sous 1 Sprint","Charte validée par l'équipe"],["Expérience : tests unitaires générés sur 3 User Stories","Developer volontaire","Prochain Sprint","Couverture et temps mesurés"]],
+k:"Temps gagné mesuré ; défauts détectés",tr:"Adopter un outil par effet de mode, sans critère de succès."},
+{t:"Fin de release : bilan du trimestre",ctx:"Fin d'un trimestre et d'une release majeure, Sprint d'un mois, équipe de 8 personnes.",fmt:"Frise du trimestre + 12 axes",d:180,ax:[1,11,12,10],
+pl:["Météo + frise des grands moments du trimestre","Valeur livrée, obstacles récurrents, forces","Renoncements, apprentissages personnels, courage","Ambition et 3 actions pour la release suivante","Kudos, ROTI et rétro de la rétro"],
+q:[[1,"Quels ont été les grands moments du trimestre ?"],[1,"Quelle valeur avons-nous réellement livrée aux utilisateurs ?"],[2,"Quels obstacles sont revenus Sprint après Sprint ?"],[5,"Quelles forces avons-nous développées ?"],[6,"Que devons-nous laisser derrière nous pour la prochaine release ?"],[8,"Quelles fausses priorités nous ont coûté le plus ?"],[11,"Qu'avons-nous appris sur nous-mêmes, individuellement ?"],[12,"Dans quelles situations avons-nous fait preuve de courage ?"],[12,"Quelle ambition voulons-nous pour le prochain trimestre ?"],[10,"Quelles 3 actions engagent l'équipe pour la prochaine release ?"]],
+ob:[[0,"Livraison d'un incrément chaque Sprint"],[3,"Montée en compétence sur le cloud"],[1,"Heures supplémentaires de fin de release"],[5,"Fonctionnalités peu utilisées"],[4,"Feature flags"],[6,"Plan de montée en compétence individuel"]],
+ac:[["Plan de montée en compétence individuel","Chaque membre, accompagné du Scrum Master","Sous 2 semaines","8 plans écrits"],["Retirer du Product Backlog les fonctionnalités peu utilisées","Product Owner","Prochain affinage","Product Backlog réduit et ordonné"],["Aucune heure supplémentaire planifiée","Toute la Scrum Team","Toute la release","Rythme soutenable tenu"]],
+k:"Valeur livrée ; ROTI ; heures supplémentaires",tr:"Dépasser la timebox de 3 heures ou en faire une évaluation individuelle."}
+];
+const PCT=[10,25,25,25,10],PHN=['Ouvrir','Collecter','Comprendre','Décider','Clôturer'];
+if(!(S.ex>=0&&S.ex<10))S.ex=0;if(!(S.pi>=0&&S.pi<10))S.pi=0;
+const axN=a=>`Axe ${a} · ${AX[a-1].t}`;
+const qList=e=>e.q.map(([a,t])=>`<li><div><small>${esc(axN(a))}</small><br>${esc(t)}</div></li>`).join('');
+const drawEx=()=>{$('exSel').innerHTML=EX.map((e,i)=>`<button data-x="${i}" aria-pressed="${i===S.ex}">${i+1}. ${esc(e.t.split(' :')[0])}</button>`).join('');
+ const e=EX[S.ex];
+ $('exView').innerHTML=`<div class="exh"><span class="tag">Exemple ${S.ex+1} / 10</span><h3 style="margin-top:8px">${esc(e.t)}</h3><p style="margin:0">${esc(e.ctx)}</p><div class="tags"><span class="tag">Format : ${esc(e.fmt)}</span><span class="tag">Timebox : ${fmt(e.d)}</span>${e.ax.map(a=>`<span class="tag">${esc(axN(a))}</span>`).join('')}</div><div class="row"><button class="m" id="exProj">Mode projection</button><button id="exCopy">Copier la rétro</button><button id="exPr">Voir le prompt IA</button><span id="exMsg" class="muted"></span></div></div>
+ <div class="ex2"><div class="card"><h3>Les 10 questions</h3><ol class="ql">${qList(e)}</ol></div>
+ <div style="display:grid;gap:18px;align-content:start"><div class="card"><h3>Déroulé minuté</h3>${e.pl.map((p,i)=>`<div class="ph"><b>${PHN[i]}</b><span>${esc(p)}</span><b>${fmt(e.d*PCT[i]/100)}</b></div>`).join('')}<p class="muted" style="font-size:14px;margin:6px 0 0">5 % de la timebox restent en marge de sécurité.</p></div>
+ <div class="card"><h3>Observations types</h3><div class="ob">${e.ob.map(([l,t])=>`<div><b>${LEV[l][0]}</b>${esc(t)}</div>`).join('')}</div></div></div></div>
+ <div class="card" style="margin-top:18px"><h3>Plan d'action SMART</h3><div class="scroll"><table class="at stack"><thead><tr><th>Action</th><th>Qui</th><th>Quand</th><th>Critère de réussite</th></tr></thead><tbody>${e.ac.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p style="margin:12px 0 8px"><b>Indicateur de suivi :</b> ${esc(e.k)}</p><div class="warn"><b>Piège à éviter :</b> ${esc(e.tr)}</div></div>`;
+ $('exProj').onclick=()=>openProj(S.ex);
+ $('exPr').onclick=()=>{S.pi=S.ex;save();drawP();location.hash='prompts';window.scrollTo(0,0)};
+ $('exCopy').onclick=()=>copy(`RÉTROSPECTIVE : ${e.t}\nContexte : ${e.ctx}\nFormat : ${e.fmt} | Timebox : ${fmt(e.d)}\nAxes : ${e.ax.map(axN).join(', ')}\n\nDÉROULÉ\n${e.pl.map((p,i)=>`- ${PHN[i]} (${fmt(e.d*PCT[i]/100)}) : ${p}`).join('\n')}\n\n10 QUESTIONS\n${e.q.map(([a,t],i)=>`${i+1}. ${t} [Axe ${a}]`).join('\n')}\n\nACTIONS SMART\n${e.ac.map(r=>`- ${r[0]} | ${r[1]} | ${r[2]} | ${r[3]}`).join('\n')}\n\nIndicateur : ${e.k}\nPiège à éviter : ${e.tr}`,'exMsg')};
+$('exSel').onclick=e=>{const b=e.target.closest('[data-x]');if(b){S.ex=+b.dataset.x;save();drawEx()}};
+
+/* ===== PROMPTS ===== */
+const mkP=o=>`Rôle : tu es un Scrum Master certifié PSM I, facilitateur expérimenté de Sprint Retrospectives.
+
+Contexte : ${o.ctx}
+${o.len?`Durée du Sprint : ${o.len}.\n`:''}${o.team?`Taille de la Scrum Team : ${o.team} personnes.\n`:''}Situation à traiter : ${o.sit}
+Axes de réflexion à couvrir : ${o.ax.length?o.ax.map(a=>AX[a-1].t).join(', '):'au choix parmi les 12 axes'}.
+Ton souhaité : ${o.ton}.
+
+Tâche : génère exactement 10 questions de rétrospective.
+
+Contraintes :
+1. Répartition : 2 questions d'ouverture (sécurité, météo), 3 pour collecter les faits, 3 pour comprendre les causes, 2 pour décider d'actions SMART.
+2. Questions ouvertes, factuelles, sans blâme, centrées sur les processus et les interactions, jamais sur une personne.
+3. Pour chaque question, indique : l'axe concerné, le levier (Continuer, Arrêter, Diminuer, Augmenter, Innover, Renoncer, Agir), une variante ludique et le piège à éviter.
+4. Propose ensuite un format d'atelier, une timebox (3 h maximum pour un Sprint d'un mois, moins pour un Sprint plus court) et 2 exemples d'actions SMART (quoi, qui, quand, critère de réussite).
+5. Respecte le Scrum Guide 2020. Si un axe dépasse le Scrum Guide (spiritualité, audace), formule-le de façon inclusive et facultative.
+
+Format de sortie : ${o.out}, en français.`;
+const drawP=()=>{$('pSel').innerHTML=EX.map((e,i)=>`<button data-p="${i}" aria-pressed="${i===S.pi}">Prompt ${i+1} · ${esc(e.t.split(' :')[0])}</button>`).join('');
+ const e=EX[S.pi];$('pTitle').textContent=`Prompt ${S.pi+1} : ${e.t}`;$('pMsg').textContent='';
+ $('pText').value=mkP({ctx:e.ctx,sit:e.t,ax:e.ax,ton:'mixte, professionnel et ludique',out:'un tableau'});$('pOutQ').innerHTML=qList(e)};
+$('pSel').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pi=+b.dataset.p;save();drawP()}};
+$('pCopy').onclick=()=>copy($('pText').value,'pMsg');
+$('gAx').innerHTML=AX.map((x,i)=>`<label><input type="checkbox" id="gax${i}" value="${i+1}" ${[1,2,4,10].includes(i+1)?'checked':''}>${i+1}. ${esc(x.t)}</label>`).join('');
+const gen=()=>{$('gText').value=mkP({ctx:$('gCtx').value.trim()||'à préciser',len:$('gLen').value,team:$('gTeam').value,sit:$('gSit').value.trim()||'à préciser',ax:[...document.querySelectorAll('#gAx input:checked')].map(i=>+i.value),ton:$('gTon').value,out:$('gOut').value});$('gMsg').textContent=''};
+['gCtx','gSit','gLen','gTeam','gTon','gOut','gAx'].forEach(i=>{$(i).addEventListener('input',gen);$(i).addEventListener('change',gen)});
+$('gCopy').onclick=()=>copy($('gText').value,'gMsg');
+
+/* ===== PROJECTION ===== */
+let pe=0,pq=0,pT=240,pti=null;
+const pDraw=()=>{const e=EX[pe],[a,t]=e.q[pq];$('prT').textContent=e.t;$('prA').textContent=axN(a);$('prN').textContent=`Question ${pq+1} / 10`;$('prQ').textContent=t;$('prP').disabled=pq===0;$('prNx').textContent=pq===9?'Terminer':'Suivante →'};
+const pTm=()=>{$('prTm').textContent=`${String(Math.floor(pT/60)).padStart(2,'0')}:${String(pT%60).padStart(2,'0')}`};
+const pStop=()=>{clearInterval(pti);pti=null;$('prGo').textContent='Minuteur'};
+const pReset=()=>{pStop();pT=240;pTm()};
+function openProj(i){pe=i;pq=0;pReset();pDraw();$('proj').classList.add('on');$('prX').focus()}
+const closeProj=()=>{pStop();$('proj').classList.remove('on')};
+$('prX').onclick=closeProj;$('prP').onclick=()=>{if(pq>0){pq--;pReset();pDraw()}};
+$('prNx').onclick=()=>{if(pq<9){pq++;pReset();pDraw()}else closeProj()};
+$('prGo').onclick=()=>{if(pti){pStop();return}$('prGo').textContent='Pause';pti=setInterval(()=>{pT=Math.max(0,pT-1);pTm();if(!pT)pStop()},1000)};
+addEventListener('keydown',e=>{if(!$('proj').classList.contains('on'))return;if(e.key==='Escape')closeProj();if(e.key==='ArrowRight')$('prNx').click();if(e.key==='ArrowLeft')$('prP').click()});
+
+/* ===== VOTES & CONCEPTS ===== */
+S.f=S.f||[0,0,0,0,0];S.sc=S.sc||Array(9).fill(0);S.hm=S.hm||{};S.sf=S.sf||[0,0,0,0,0];S.why=S.why||Array(7).fill('');S.mx=S.mx||[];S.cc=S.cc||[];S.kd=S.kd||[];S.fq=S.fq||'';
+const hand=n=>{const xs=[14,24,34,44];let s=`<rect x="12" y="32" width="42" height="30" rx="9" fill="#f0c9a0" stroke="#13242e" stroke-width="2"/>`;
+ xs.forEach((x,i)=>{const up=i<n;s+=`<rect x="${x}" y="${up?6:26}" width="9" height="${up?32:12}" rx="4.5" fill="#f0c9a0" stroke="#13242e" stroke-width="2"/>`});
+ s+=n>=5?`<rect x="0" y="22" width="9" height="26" rx="4.5" transform="rotate(-25 4 35)" fill="#f0c9a0" stroke="#13242e" stroke-width="2"/>`:`<rect x="6" y="40" width="20" height="9" rx="4.5" fill="#f0c9a0" stroke="#13242e" stroke-width="2"/>`;
+ return `<svg viewBox="-4 0 64 66" aria-hidden="true">${s}</svg>`};
+const FOF=[["Opposition","Je bloque : il faut en reparler avant de décider."],["Fortes réserves","J'ai des préoccupations importantes à exprimer."],["Neutre","Je suivrai la décision, avec quelques réserves."],["Accord","Bonne proposition, je la soutiens."],["Adhésion totale","Je m'engage et je la porte activement."]];
+const fofV=()=>{const n=S.f.reduce((a,b)=>a+b,0);if(!n)return 'Aucun vote pour le moment.';const m=S.f.reduce((a,b,i)=>a+b*(i+1),0)/n,low=S.f[0]+S.f[1];
+ return `${n} vote(s), moyenne ${m.toFixed(1)} / 5. `+(low?`${low} main(s) à 1 ou 2 doigts : donnez-leur la parole, ajustez la proposition, puis revotez.`:m>=4?'Consensus fort : la proposition est adoptée.':'Consensus suffisant : adoptée, en notant les réserves exprimées.')};
+const drawF=()=>{$('fQ').value=S.fq;$('fof').innerHTML=FOF.map((f,i)=>`<button data-f="${i}" aria-label="${i+1} doigt(s), ${f[0]}">${hand(i+1)}<b>${i+1} doigt${i?'s':''}</b><span class="ct">${S.f[i]}</span></button>`).join('');
+ $('fV').textContent=fofV();$('fofl').innerHTML=FOF.map((f,i)=>`<div><b>${i+1} doigt${i?'s':''}</b><span><b>${f[0]}</b> : ${f[1]}</span></div>`).join('')};
+$('fof').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.f[+b.dataset.f]++;save();drawF()}};
+$('fQ').oninput=e=>{S.fq=e.target.value;save()};
+$('fR').onclick=()=>{S.f=[0,0,0,0,0];S.fq='';save();drawF()};
+$('fC').onclick=()=>copy(`VOTE DE CONFIANCE\nProposition : ${S.fq||'non précisée'}\n${S.f.map((c,i)=>`${i+1} doigt(s) : ${c}`).join('\n')}\n${fofV()}`,'fM');
+drawF();
+
+const COL=[["Rouge vif","#c8102e",1,"Critique, bloquant","Arrêter, agir tout de suite, escalader"],["Rouge clair","#f28b8b",0,"Grave","Traiter dès ce Sprint"],["Orange vif","#e8590c",1,"Préoccupant, se dégrade","Diminuer, plan d'action"],["Orange clair","#ffb37a",0,"Vigilance, signaux d'alerte","Surveiller, anticiper"],["Jaune vif","#f2c200",0,"Fragile, instable","Renforcer"],["Jaune clair","#fff07a",0,"Acceptable, améliorable","Augmenter"],["Vert clair","#a8e6a1",0,"Bon, fonctionne bien","Continuer"],["Vert vif","#2e9e44",1,"Très bon, maîtrisé","Préserver, partager"],["Bleu","#1f6fd1",1,"Excellence, exemplaire","Partager, innover"]];
+const drawS=()=>{$('scale').innerHTML=COL.map((c,i)=>`<button data-s="${i}" class="${c[2]?'dk':''}" style="background:${c[1]}" aria-label="${c[0]}"><span>${c[0]}</span><span class="ct">${S.sc[i]}</span></button>`).join('');
+ const n=S.sc.reduce((a,b)=>a+b,0),m=n?S.sc.reduce((a,b,i)=>a+b*i,0)/n:0;$('sSum').textContent=n?`${n} vote(s) · tendance : ${COL[Math.round(m)][0]}`:'Aucun vote'};
+$('scale').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.sc[+b.dataset.s]++;save();drawS()}};
+$('sR').onclick=()=>{S.sc=Array(9).fill(0);save();drawS()};
+$('lvl').innerHTML=COL.map(c=>`<div><i style="background:${c[1]}"></i><b>${c[0]}</b><span>${c[3]}</span><span class="muted">${c[4]}</span></div>`).join('');
+const drawH=()=>{$('heat').innerHTML=AX.map((x,i)=>{const v=S.hm[i],c=v>=0?COL[v]:null;return `<label style="${c?`background:${c[1]};color:${c[2]?'#fff':'#13242e'};border-color:#13242e`:''}"><span>${i+1}. ${esc(x.t)}</span><select data-h="${i}" aria-label="Couleur de l'axe ${i+1}"><option value="">Choisir</option>${COL.map((k,j)=>`<option value="${j}" ${v===j?'selected':''}>${k[0]}</option>`).join('')}</select></label>`}).join('');
+ const red=AX.map((x,i)=>i).filter(i=>S.hm[i]>=0&&S.hm[i]<=3);$('hSum').textContent=red.length?`À traiter en priorité : ${red.map(i=>`axe ${i+1}`).join(', ')}.`:'Aucun axe en rouge ou orange pour le moment.'};
+$('heat').onchange=e=>{const s=e.target.closest('[data-h]');if(s){const v=s.value;if(v==='')delete S.hm[s.dataset.h];else S.hm[s.dataset.h]=+v;save();drawH()}};
+drawS();drawH();
+
+const SFL=['Je ne dirai rien','Je dirai peu','Je dirai certaines choses','Je dirai presque tout','Je peux tout dire'];
+const drawSf=()=>{$('safe').innerHTML=SFL.map((l,i)=>`<button data-sf="${i}"><b style="font-size:20px">${i+1}</b><small>${l}</small><span>${S.sf[i]}</span></button>`).join('');const n=S.sf.reduce((a,b)=>a+b,0),m=n?S.sf.reduce((a,b,i)=>a+b*(i+1),0)/n:0;
+ $('sfV').textContent=!n?'Aucun vote.':m<3?`Moyenne ${m.toFixed(1)} : sécurité faible. Passez à un format anonyme (post-its écrits, vote silencieux) et rappelez la Directive première.`:m<4?`Moyenne ${m.toFixed(1)} : sécurité moyenne. Commencez par des sujets factuels.`:`Moyenne ${m.toFixed(1)} : bonne sécurité, la parole peut être ouverte.`};
+$('safe').onclick=e=>{const b=e.target.closest('[data-sf]');if(b){S.sf[+b.dataset.sf]++;save();drawSf()}};
+$('sfR').onclick=()=>{S.sf=[0,0,0,0,0];save();drawSf()};drawSf();
+
+const WL=['Fait observé','Pourquoi 1','Pourquoi 2','Pourquoi 3','Pourquoi 4','Pourquoi 5','Action sur la cause'];
+const WP=['Ex. : 4 User Stories sur 8 non terminées','Parce que…','Parce que…','Parce que…','Parce que…','Cause racine…','Action qui traite la cause racine'];
+$('why').innerHTML=WL.map((l,i)=>`<label for="wy${i}">${l}<input id="wy${i}" data-w="${i}" placeholder="${WP[i]}"></label>`).join('');
+WL.forEach((l,i)=>$('wy'+i).value=S.why[i]||'');
+$('why').oninput=e=>{const k=e.target.dataset.w;if(k!=null){S.why[+k]=e.target.value;save()}};
+$('wC').onclick=()=>copy('ANALYSE DES 5 POURQUOI\n'+WL.map((l,i)=>`${l} : ${S.why[i]||'—'}`).join('\n'),'wM');
+$('wR').onclick=()=>{S.why=Array(7).fill('');WL.forEach((l,i)=>$('wy'+i).value='');save()};
+
+const MXQ=[["Gains rapides","Impact fort, effort faible : à faire en premier",1,0],["Projets majeurs","Impact fort, effort fort : planifier et découper",1,1],["Bonus","Impact faible, effort faible : si le temps le permet",0,0],["À éviter","Impact faible, effort fort : renoncer",0,1]];
+const item=(t,k,a)=>`<div class="it"><span>${esc(t)}</span><button data-${a}="${k}" aria-label="Supprimer">×</button></div>`;
+const drawM=()=>{$('mx').innerHTML=MXQ.map(q=>`<div style="${q[2]&&!q[3]?'background:color-mix(in srgb,#2e9e44 18%,var(--card))':!q[2]&&q[3]?'background:color-mix(in srgb,#c8102e 14%,var(--card))':''}"><h4>${q[0]}</h4><p class="muted" style="margin:0 0 6px;font-size:13px">${q[1]}</p>${S.mx.map((m,k)=>({...m,k})).filter(m=>m.i===q[2]&&m.e===q[3]).map(m=>item(m.t,m.k,'md')).join('')}</div>`).join('')};
+$('mA').onclick=()=>{const t=$('mT').value.trim();if(!t)return;S.mx.push({t,i:+$('mI').value,e:+$('mE').value});$('mT').value='';save();drawM()};
+$('mx').onclick=e=>{const b=e.target.closest('[data-md]');if(b){S.mx.splice(+b.dataset.md,1);save();drawM()}};drawM();
+
+const CCZ=[["Nous contrôlons","L'équipe agit directement","color-mix(in srgb,#2e9e44 18%,var(--card))"],["Nous influençons","Le Scrum Master et le Product Owner portent le sujet","color-mix(in srgb,#f2c200 22%,var(--card))"],["Nous subissons","On s'adapte, on limite l'impact","color-mix(in srgb,#9fb3bb 25%,var(--card))"]];
+const drawC=()=>{$('cc').innerHTML=CCZ.map((z,i)=>`<div style="background:${z[2]}"><h4>${z[0]}</h4><p class="muted" style="margin:0 0 6px;font-size:13px">${z[1]}</p>${S.cc.map((c,k)=>({...c,k})).filter(c=>c.z===i).map(c=>item(c.t,c.k,'cd')).join('')}</div>`).join('')};
+$('cA').onclick=()=>{const t=$('cT').value.trim();if(!t)return;S.cc.push({t,z:+$('cZ').value});$('cT').value='';save();drawC()};
+$('cc').onclick=e=>{const b=e.target.closest('[data-cd]');if(b){S.cc.splice(+b.dataset.cd,1);save();drawC()}};drawC();
+
+const drawK=()=>{$('kd').innerHTML=S.kd.map(k=>`<div><b>${esc(k.ty)}, ${esc(k.w)} !</b>${esc(k.f)}</div>`).join('')||'<p class="muted">Le mur est vide : soyez le premier à remercier quelqu\'un.</p>'};
+$('kA').onclick=()=>{const w=$('kW').value.trim(),f=$('kF').value.trim();if(!w||!f)return;S.kd.push({w,f,ty:$('kT').value});$('kW').value='';$('kF').value='';save();drawK()};
+$('kR').onclick=()=>{S.kd=[];save();drawK()};drawK();
+
+drawEx();drawP();gen();
+drawSteps();
+}
+</script>
+</body>
+</html>
